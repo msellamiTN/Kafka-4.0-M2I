@@ -14,12 +14,10 @@ Décrire broker, topic, partition, record, clé, offset, segment, rétention, r�
 6. Comparer rétention temporelle et rétention par taille.
 
 ## Défi
-Créer les topics `retail.payments` et `retail.inventory`. Justifier le nombre de partitions et la clé en fonction des contraintes d'ordre métier.
+Créer `retail.payments` et `retail.inventory`. Justifier partitions et clé au regard des contraintes d'ordre métier.
 
 ## Questions
-- Pourquoi un offset est-il propre à une partition ?
-- Quelle garantie d'ordre Kafka fournit-il ?
-- Quel est le rôle de KRaft ?
+Pourquoi un offset est-il propre à une partition ? Quelle garantie d'ordre Kafka fournit-il ? Quel est le rôle de KRaft ?
 
 ## Preuves
 Commandes, description des topics et note d'architecture.

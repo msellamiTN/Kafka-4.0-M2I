@@ -1,6 +1,6 @@
 # Guide des laboratoires
 
-Suivre les modules dans l'ordre recommandé : M00 → M09. Chaque fichier donne la mission, les objectifs, les manipulations, le défi indépendant et les preuves à fournir.
+Suivre les modules M00 à M09 dans l'ordre. Chaque fiche décrit mission, objectifs, TP, défi autonome et preuves attendues.
 
 | Module | Sujet | Durée |
 |---|---|---:|
@@ -13,4 +13,4 @@ Suivre les modules dans l'ordre recommandé : M00 → M09. Chaque fichier donne 
 | M06 | Kafka Streams et traitement | 4 h |
 | M07 | Kafka Connect | 3 h |
 | M08 | Fiabilité et dépannage | 3 h |
-| M09 | Capstone Retail | 5 h |
+| M09 | Projet Retail | 5 h |

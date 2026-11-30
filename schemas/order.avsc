@@ -1,0 +1,31 @@
+{
+  "type": "record",
+  "name": "OrderCreated",
+  "namespace": "com.data2ai.retail",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "order_id",
+      "type": "string"
+    },
+    {
+      "name": "customer_id",
+      "type": "string"
+    },
+    {
+      "name": "amount",
+      "type": "double"
+    },
+    {
+      "name": "currency",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": "string"
+    }
+  ]
+}

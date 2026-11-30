@@ -1,4 +1,4 @@
-# M02 — Installation, administration et exploitation
+# M02 — Administration et exploitation
 
 **Durée :** 3 h — **Mission :** administrer les topics et diagnostiquer le broker.
 
