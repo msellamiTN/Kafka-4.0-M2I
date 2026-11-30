@@ -1,18 +1,10 @@
 # M04 — Consommateurs, groupes et offsets
 
-**Durée :** 3 h 30 — **Mission :** consommer les commandes et gérer la progression.
+**Durée :** 3 h 30 — **Mission :** maîtriser affectation, progression, reprise et doublons.
 
-## TP guidé
-- Exécuter le consommateur fourni.
-- Lancer deux consommateurs avec le même group.id.
-- Observer l'affectation des partitions et les membres du groupe.
-- Créer un second groupe et expliquer l'indépendance de lecture.
-- Comparer commits automatiques et explicites.
-- Redémarrer un consommateur et examiner la reprise.
-- Démontrer pourquoi un traitement suivi d'un échec avant commit peut produire un doublon.
+➡️ [Ouvrir le guide visuel complet M04](M04-guide-visuel.md)
 
-## Défi
-Simuler une panne entre traitement métier et commit d'offset. Proposer un traitement idempotent.
+## Parcours
+Exécuter `src/consumers/orders_consumer.py`, lancer deux membres d'un même groupe, comparer un second groupe, observer les offsets, provoquer un crash avant commit et concevoir un effet métier idempotent.
 
-## Validation
-Expliquer affectation, rebalancing, offsets committés et sémantique au moins une fois.
+**Corrigé formateur :** `instructor/M04-corrige-formateur.md`.

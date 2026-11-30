@@ -1,17 +1,9 @@
 # M05 — Sérialisation, Avro et Schema Registry
 
-**Durée :** 3 h — **Mission :** gouverner le contrat d'événement OrderCreated.
+**Durée :** 3 h — **Mission :** gouverner le contrat OrderCreated et tester son évolution.
 
-## TP guidé
-- Comparer JSON et Avro.
-- Étudier `schemas/order.avsc`.
-- Démarrer le profil intégration et vérifier l'API du registre.
-- Enregistrer un schéma et examiner sujet/version.
-- Produire et consommer avec sérialiseur/désérialiseur compatibles avec le registre retenu.
-- Tester une évolution compatible puis une évolution incompatible.
+➡️ [Ouvrir le guide visuel complet M05](M05-guide-visuel.md)
 
-## Note de compatibilité
-Apicurio Registry est proposé comme service de laboratoire. Les API, formats de wire et sérialiseurs Confluent ne sont pas automatiquement interchangeables avec toute configuration Apicurio. Le parcours doit expliciter le registre retenu et valider le client correspondant. Pour enseigner le wire format Confluent, choisir une distribution Schema Registry compatible et vérifier ses conditions d'utilisation.
+Le dépôt propose Apicurio Registry en profil integration. Vérifier l'API, le wire format et le sérialiseur exacts avant le TP : l'interopérabilité Confluent n'est pas automatique.
 
-## Défi
-Ajouter un champ optionnel avec valeur par défaut et expliquer l'impact sur la compatibilité.
+**Corrigé formateur :** `instructor/M05-corrige-formateur.md`.

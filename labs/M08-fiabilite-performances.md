@@ -1,15 +1,9 @@
 # M08 — Fiabilité, performances et dépannage
 
-**Durée :** 3 h — **Mission :** diagnostiquer par la preuve.
+**Durée :** 3 h — **Mission :** diagnostiquer un incident par les mesures et les preuves.
 
-## Expériences
-- Comparer les acknowledgements du producteur.
-- Expliquer idempotence et ordre lors des retries.
-- Observer consumer lag et offsets committés.
-- Démontrer doublons et conception d'un sink idempotent.
-- Expliquer transactions et limites des affirmations exactly-once de bout en bout.
-- Étudier les effets d'un changement du nombre de partitions sur le partitionnement par clé.
-- Diagnostiquer broker indisponible, listener incorrect, erreur de désérialisation et rebalance.
+➡️ [Ouvrir le guide visuel complet M08](M08-guide-visuel.md)
 
-## Défi
-Face à un lag croissant, produire un arbre de diagnostic et une remédiation fondée sur des mesures.
+Établir une baseline, examiner le lag par partition, isoler les causes, tester une remédiation réversible et documenter les garanties réelles.
+
+**Corrigé formateur :** `instructor/M08-corrige-formateur.md`.

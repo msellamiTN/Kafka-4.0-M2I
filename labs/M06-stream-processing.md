@@ -1,13 +1,16 @@
 # M06 — Traitement de flux et Kafka Streams
 
-**Durée :** 4 h — **Mission :** calculer des indicateurs en temps réel sur les commandes.
+**Durée :** 4 h — **Mission :** agréger les ventes par client sur des fenêtres de cinq minutes.
 
-## Notions
-Transformations stateless, agrégations stateful, event time, processing time, fenêtres, jointures, state stores, changelog topics et sémantique exactly-once.
+➡️ [Ouvrir le guide visuel complet M06](M06-guide-visuel.md)
 
-## Deux parcours distincts
-1. **Apache Kafka Streams :** développement Java avec l'API officielle, KStream/KTable, fenêtre, agrégation, store et topologie.
-2. **Parcours Python :** consume-transform-produce avec `confluent-kafka`. Il s'agit d'une application Python de traitement de flux, pas de la bibliothèque Kafka Streams.
+## Démarrage Java
+```bash
+cd streams-java
+mvn package
+KAFKA_BOOTSTRAP_SERVERS=localhost:9092 mvn exec:java -Dexec.mainClass=com.data2ai.academy.OrdersAggregation
+```
 
-## Défi
-Calculer le total des commandes par client sur des fenêtres tumbling de cinq minutes. Expliquer les limites liées aux événements retardés et désordonnés.
+Kafka Streams est une bibliothèque Java. Le pipeline Python éventuel doit être nommé consume-transform-produce.
+
+**Corrigé formateur :** `instructor/M06-corrige-formateur.md`.

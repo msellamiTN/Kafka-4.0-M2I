@@ -1,18 +1,15 @@
 # M03 — Producteurs Kafka avec Python
 
-**Durée :** 3 h 30 — **Mission :** publier de manière contrôlée les événements de commande.
+**Durée :** 3 h 30 — **Mission :** publier les événements de commande avec une clé métier, des garanties explicites et des mesures reproductibles.
 
-## TP guidé
-1. Créer le topic avant publication.
-2. Exécuter `src/producers/orders_producer.py`.
-3. Inspecter clés, valeurs, partitions et offsets dans Kafka UI.
-4. Modifier la clé et interpréter la distribution.
-5. Étudier `acks=0`, `acks=1`, `acks=all`.
-6. Mesurer l'effet de `linger.ms`, batching et compression dans un test contrôlé.
-7. Implémenter callbacks, erreurs et stratégie de retry bornée.
+➡️ [Ouvrir le guide visuel complet M03](M03-guide-visuel.md)
 
-## Défi
-Produire 10 000 événements ; rapporter débit, erreurs, distribution par partition et conditions du test.
+## Parcours
+1. Créer `retail.orders` (3 partitions) et exécuter `src/producers/orders_producer.py`.
+2. Observer clés, partitions, offsets et callbacks.
+3. Comparer acks, idempotence, batching, linger et compression.
+4. Produire 10 000 événements et rédiger un rapport de mesure.
 
-## Validation
-Aucun abandon silencieux ; `flush` termine ; la clé correspond à l'identifiant de commande.
+**Pré-requis :** Compose de base actif, dépendances Python installées. Le broker de base est mono-nœud ; il ne permet pas de prouver la réplication.
+
+**Corrigé formateur :** `instructor/M03-corrige-formateur.md`.
