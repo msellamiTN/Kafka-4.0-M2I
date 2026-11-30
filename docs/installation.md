@@ -14,13 +14,13 @@
 5. Exécuter `bash scripts/validate_environment.sh`.
 
 ## Réseau Docker
-Depuis Ubuntu, le broker est annoncé sur `localhost:9092`. Depuis un autre conteneur du réseau Compose, utiliser `kafka:29092`. `localhost` dans un conteneur désigne ce conteneur lui-même, et non l'hôte ou le conteneur Kafka.
+Depuis Ubuntu, le broker est annoncé sur `localhost:9092`. Depuis un autre conteneur du réseau Compose, utiliser `kafka:29092`. `localhost` dans un conteneur désigne ce conteneur lui-même.
 
 ## Profils d'intégration
-Le profil `integration` ajoute Schema Registry et Kafka Connect : `docker compose --profile integration up -d --build`. Il faut vérifier l'API du registre, les sérialiseurs et les plugins réellement présents dans le worker Connect avant le TP. La configuration de démonstration n'est pas une matrice de compatibilité certifiée.
+Le profil `integration` ajoute Schema Registry et Kafka Connect : `docker compose --profile integration up -d --build`. Vérifier l'API du registre, les sérialiseurs et les plugins du worker Connect avant le TP. La configuration de démonstration n'est pas une matrice de compatibilité certifiée.
 
 ## Nettoyage
-`docker compose down` conserve les données du volume. Pour réinitialiser le laboratoire et perdre les données : `docker compose down -v`.
+`docker compose down` conserve le volume. Pour réinitialiser le laboratoire : `docker compose down -v` (les données seront supprimées).
 
 ## Limites
-La configuration de base est mono-broker et non sécurisée pour un usage de production. Elle ne prouve ni réplication, ni disponibilité élevée, ni résistance à la perte du broker.
+La configuration de base est mono-broker et non sécurisée pour la production. Elle ne prouve ni réplication ni haute disponibilité.
