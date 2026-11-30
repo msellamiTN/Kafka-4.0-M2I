@@ -36,3 +36,8 @@ La [grille d'évaluation pratique](../evaluations/grille-evaluation-pratique.md)
 ## Module pilote M01
 
 Le module M01 dispose désormais d'un [guide visuel pas-à-pas](M01-guide-visuel.md), d'un [notebook expérimental](../notebooks/M01-fondamentaux-kafka.ipynb), de figures originales intégrées, d'un [script de validation](../scripts/validate-m01.sh) et d'un corrigé formateur séparé dans `instructor/`.
+
+
+## Module M02 — administration et exploitation
+
+Le [guide visuel M02](M02-guide-visuel.md) couvre le cycle de vie des topics, les configurations, consumer groups, logs, KRaft, ISR et une expérience de panne sur trois nœuds. Le laboratoire multi-brokers est indépendant du Compose principal.
