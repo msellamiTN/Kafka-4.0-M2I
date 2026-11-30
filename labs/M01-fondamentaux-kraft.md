@@ -2,32 +2,28 @@
 
 **Durée :** 3 h — **Mission :** comprendre le journal distribué qui transporte les événements de la marketplace.
 
-## Compétences
-Décrire broker, topic, partition, record, clé, offset, segment, rétention, réplication et rôle de KRaft.
+## Parcours guidé
 
-## TP guidé
-1. Créer `retail.orders` avec trois partitions.
-2. Produire des événements avec clé puis sans clé.
-3. Lire les événements depuis le début et examiner partition et offset.
-4. Décrire l'influence de la clé sur le choix de partition.
-5. Inspecter les métadonnées et la configuration KRaft.
-6. Comparer rétention temporelle et rétention par taille.
+Suivez le [laboratoire pas à pas](M01-guide-visuel.md) dans l'ordre. Il détaille la préparation de l'environnement, les commandes, les explications, les sorties à observer, les validations, le dépannage et le défi autonome.
 
-## Défi
-Créer `retail.payments` et `retail.inventory`. Justifier partitions et clé au regard des contraintes d'ordre métier.
+1. Préparer Docker Compose et démarrer les services.
+2. Créer et décrire le topic `retail.orders`.
+3. Produire des événements avec une clé métier.
+4. Lire les événements et interpréter partitions et offsets.
+5. Inspecter le quorum KRaft et les paramètres de rétention.
+6. Exécuter le script de validation.
+7. Compléter le défi et le journal de laboratoire.
 
-## Questions
-Pourquoi un offset est-il propre à une partition ? Quelle garantie d'ordre Kafka fournit-il ? Quel est le rôle de KRaft ?
+## Ressources pratiques
 
-## Preuves
-Commandes, description des topics et note d'architecture.
-
-
-## Parcours M01 enrichi
-
-- [Guide visuel et TP détaillé](M01-guide-visuel.md)
 - [Notebook expérimental](../notebooks/M01-fondamentaux-kafka.ipynb)
-- [Corrigé formateur](../instructor/M01-corrige-formateur.md) — réservé aux formateurs
+- [Journal apprenant à compléter](M01-journal.md)
 - [Script de validation](../scripts/validate-m01.sh)
+- [Figure — routage record → partition](../assets/diagrams/m01-record-routing.svg)
+- [Figure — rôles KRaft](../assets/diagrams/m01-kraft-roles.svg)
 
-Figures : [routage record → partition](../assets/diagrams/m01-record-routing.svg) · [rôles KRaft](../assets/diagrams/m01-kraft-roles.svg).
+## Compétences évaluées
+
+Décrire broker, topic, partition, record, clé, offset, segment, rétention, réplication et rôle de KRaft. Expliquer la portée de l'ordre et les limites du cluster mono-broker.
+
+> Le corrigé détaillé est réservé au formateur : `instructor/M01-corrige-formateur.md`.
