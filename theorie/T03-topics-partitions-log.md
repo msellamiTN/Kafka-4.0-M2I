@@ -57,3 +57,19 @@ Ordre et offsets sont locaux à une partition. La clé détermine la localité m
 
 - [Kafka 4.0 — Design](https://kafka.apache.org/40/documentation/#design)
 - [Confluent — Kafka Design](https://docs.confluent.io/kafka/design/index.html)
+
+
+## Illustration officielle Apache Kafka
+
+La figure ci-dessous est publiée dans la documentation officielle Kafka 4.0. Elle montre deux producteurs qui écrivent dans les quatre partitions d'un topic. La couleur représente la clé : les événements d'une même clé sont dirigés vers la même partition.
+
+![Figure officielle Apache Kafka : partitionnement d'un topic](https://kafka.apache.org/images/streams-and-tables-p1_p4.png)
+
+<sub>Source et crédit : Apache Kafka Project, « Introduction », figure sur les partitions P1–P4. [Page source](https://kafka.apache.org/40/getting-started/introduction/) · [Fichier image officiel](https://kafka.apache.org/images/streams-and-tables-p1_p4.png). Image affichée depuis le site officiel, non modifiée.</sub>
+
+**Lecture guidée de la figure :**
+1. Un topic est divisé en partitions P1, P2, P3 et P4.
+2. Les deux producteurs peuvent écrire dans différentes partitions, y compris dans une même partition.
+3. Les événements de même clé sont envoyés à la même partition par le partitionneur utilisé.
+4. L'ordre est garanti à l'intérieur de chaque partition, mais la figure ne représente pas un ordre total entre P1 et P4.
+5. Le choix de clé détermine donc l'unité métier pour laquelle on veut préserver l'ordre.
