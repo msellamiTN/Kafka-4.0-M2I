@@ -58,11 +58,9 @@ def consume_loop(args, consumer, handler: Callable[[dict], None] = process_event
                     f"offset={msg.offset()} erreur={exc}",
                     flush=True,
                 )
-                if args.stop_on_error:
-                    raise
-                # Politique pédagogique : ne pas commit un message non traité.
-                # Une vraie solution doit prévoir retry borné / DLQ / quarantaine.
-                continue
+                # Ne pas avancer silencieusement l’offset : arrêt sur erreur.
+                # Une reprise contrôlée nécessite retry borné / DLQ / quarantaine.
+                raise
 
             counts["processed"] += 1
             counts[f"partition_{msg.partition()}"] += 1
@@ -119,7 +117,6 @@ def parse_args():
     parser.add_argument("--poll-timeout", type=float, default=1.0)
     parser.add_argument("--pause-before-commit", type=float, default=0)
     parser.add_argument("--max-poll-interval-ms", type=int, default=300000)
-    parser.add_argument("--stop-on-error", action="store_true")
     args = parser.parse_args()
     if args.max_messages < 0 or args.poll_timeout <= 0 or args.pause_before_commit < 0 or args.max_poll_interval_ms <= 0:
         parser.error("Paramètres numériques hors limites")
