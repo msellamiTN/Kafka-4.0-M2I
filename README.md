@@ -16,7 +16,7 @@ Parcours autonome en français, avec théorie illustrée, laboratoires progressi
 | Prérequis | Bases Python/Java et ligne de commande Linux |
 | Niveau | Intermédiaire |
 | Durée indicative | 30 à 35 h |
-| Environnement | Ubuntu, Docker Engine/Compose, Python, JupyterLab, Java 21+ et Maven pour Streams |
+| Environnement | Ubuntu, Docker Engine/Compose, Portainer CE, Python, JupyterLab, Java 21+ et Maven pour Streams |
 | Langages | Python (Producer/Consumer), Java (Kafka Streams) |
 
 ## Parcours Learn
@@ -59,8 +59,9 @@ docker compose up -d --build
 docker compose ps
 bash scripts/validate-course.sh
 ```
-- JupyterLab : http://localhost:8888
+- Portainer : https://localhost:9443
 - Kafka UI : http://localhost:8080
+- JupyterLab : http://localhost:8888
 - Kafka depuis l'hôte : localhost:9092
 - Kafka depuis les conteneurs : kafka:29092
 
@@ -74,6 +75,7 @@ Voir [installation](docs/installation.md) avant la première exécution.
 - Apicurio et les sérialiseurs Confluent ne sont pas automatiquement interchangeables : vérifier API, wire format et client.
 - Les plugins Kafka Connect doivent être inventoriés sur le worker avant de concevoir le TP.
 - Exactly-once Kafka ne rend pas automatiquement atomiques les écritures vers des systèmes externes.
+- Portainer administre le moteur Docker via son socket : accès réservé à l'administrateur de la VM, non exposé sur Internet.
 - Environnement pédagogique uniquement, pas production-ready.
 
 ## Évaluation
