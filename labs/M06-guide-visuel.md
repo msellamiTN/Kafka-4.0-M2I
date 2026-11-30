@@ -14,13 +14,15 @@ Java 21 et Maven requis :
 ```bash
 java -version
 mvn -version
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic retail.customer-sales-5m --partitions 3 --replication-factor 1
 cd streams-java
-mvn dependency:tree
+mvn package
+KAFKA_BOOTSTRAP_SERVERS=localhost:9092 mvn exec:java -Dexec.mainClass=com.data2ai.academy.OrdersAggregation
 ```
-Le projet dépend de `org.apache.kafka:kafka-streams:4.0.0`.
+Le projet dépend de `org.apache.kafka:kafka-streams:4.0.0`. L'application utilise `event_time` ISO-8601 comme event time et agrège les montants en centimes. Le parseur de démonstration est volontairement minimal ; un système réel doit utiliser un parseur JSON complet et valider le contrat.
 
-## 2. Mission de développement
-Complétez une topologie qui lit `retail.orders`, extrait `customer_id` et `amount`, convertit les montants en centimes entiers, agrège par client sur fenêtre tumbling de cinq minutes et publie `retail.customer-sales-5m`. Définissez explicitement timestamp extractor et grace period. Comparez le résultat à un calcul indépendant.
+## 2. Mission
+La topologie lit `retail.orders`, extrait `customer_id` et `amount`, agrège par client sur fenêtre tumbling de cinq minutes avec une période de grâce d'une minute, puis publie `retail.customer-sales-5m`. Comparez le résultat à un calcul indépendant. Les enregistrements de sortie sont des mises à jour d'agrégat, pas nécessairement un seul résultat final par fenêtre.
 
 ## 3. Modèle temporel
 - Processing time : horloge du processus.

@@ -7,12 +7,14 @@ import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.KafkaStreams;
 import org.apache.kafka.streams.StreamsBuilder;
 import org.apache.kafka.streams.StreamsConfig;
 import org.apache.kafka.streams.Topology;
+import org.apache.kafka.streams.KeyValue;
 import org.apache.kafka.streams.kstream.Consumed;
 import org.apache.kafka.streams.kstream.Grouped;
 import org.apache.kafka.streams.kstream.KStream;
@@ -21,7 +23,6 @@ import org.apache.kafka.streams.kstream.Produced;
 import org.apache.kafka.streams.kstream.TimeWindows;
 import org.apache.kafka.streams.kstream.Windowed;
 import org.apache.kafka.streams.processor.TimestampExtractor;
-import org.apache.kafka.streams.KeyValue;
 
 public final class OrdersAggregation {
     private static final Pattern CUSTOMER = Pattern.compile("\"customer_id\"\\s*:\\s*\"([^\"]+)\"");
@@ -58,12 +59,8 @@ public final class OrdersAggregation {
             Consumed.with(Serdes.String(), Serdes.String())
                 .withTimestampExtractor(new OrderTimestampExtractor())
         );
-
-        KStream<String, Long> customerAmounts = orders.map((key, json) -> {
-            String customerId = field(CUSTOMER, json);
-            long cents = amountInCents(json);
-            return KeyValue.pair(customerId, cents);
-        });
+        KStream<String, Long> customerAmounts = orders.map((key, json) ->
+            KeyValue.pair(field(CUSTOMER, json), amountInCents(json)));
 
         var totals = customerAmounts
             .groupByKey(Grouped.with(Serdes.String(), Serdes.Long()))
@@ -75,14 +72,9 @@ public final class OrdersAggregation {
             );
 
         totals.toStream()
-            .map((Windowed<String> windowed, Long cents) ->
-                KeyValue.pair(
-                    windowed.key() + "|" + windowed.window().start(),
-                    Long.toString(cents)
-                )
-            )
+            .map((Windowed<String> windowed, Long cents) -> KeyValue.pair(
+                windowed.key() + "|" + windowed.window().start(), Long.toString(cents)))
             .to("retail.customer-sales-5m", Produced.with(Serdes.String(), Serdes.String()));
-
         return builder.build();
     }
 
@@ -93,8 +85,9 @@ public final class OrdersAggregation {
             System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"));
         config.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass().getName());
         config.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass().getName());
-        config.put(StreamsConfig.STATE_DIR_CONFIG, System.getenv().getOrDefault("KAFKA_STREAMS_STATE_DIR", "/tmp/kafka-streams"));
-
+        config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        config.put(StreamsConfig.STATE_DIR_CONFIG,
+            System.getenv().getOrDefault("KAFKA_STREAMS_STATE_DIR", "/tmp/kafka-streams"));
         KafkaStreams streams = new KafkaStreams(buildTopology(), config);
         Runtime.getRuntime().addShutdownHook(new Thread(streams::close));
         streams.start();
