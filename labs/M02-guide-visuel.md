@@ -344,23 +344,9 @@ docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh \
   --bootstrap-server kafka-1:9092
 ```
 
-### 5.4 Vérifier les trois brokers
+### 5.4 Vérifier les trois brokers depuis le réseau Docker
 
-Depuis l'hôte, chaque port publié correspond à un listener HOST distinct :
-
-```bash
-docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092
-docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092
-docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:39092
-```
-
-Ces commandes sont exécutées dans le conteneur kafka-1 : **ne les utilisez pas telles quelles**, car `localhost` y désigne kafka-1, pas l'hôte. Pour vérifier depuis l'hôte, utilisez un client Kafka installé sur l'hôte, ou vérifiez les trois services par :
-
-```bash
-docker compose -f labs/m02/docker-compose.yml ps
-```
-
-Et depuis le réseau Docker, exécutez chaque requête avec son DNS :
+Depuis kafka-1, testez les adresses internes des trois nœuds :
 
 ```bash
 docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka-1:9092
@@ -368,7 +354,13 @@ docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-
 docker exec m02-kafka-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka-3:9092
 ```
 
-**À retenir :** `localhost` dans un conteneur ne désigne pas votre VM. Les noms `kafka-1`, `kafka-2`, `kafka-3` sont résolus dans le réseau Compose.
+Chaque commande doit retourner les versions d'API du broker correspondant. Vérifiez également l'état des conteneurs :
+
+```bash
+docker compose -f labs/m02/docker-compose.yml ps
+```
+
+Depuis un terminal installé directement sur l'hôte (et non depuis un conteneur), les listeners publiés sont `localhost:19092`, `localhost:29092` et `localhost:39092`. N'utilisez pas `localhost` depuis kafka-1 pour joindre les autres brokers : dans un conteneur, localhost désigne ce conteneur.
 
 ---
 
