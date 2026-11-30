@@ -4,7 +4,7 @@ Suivre M00 à M09 dans l'ordre. Chaque module guide l'apprenant par une mission,
 
 | Module | Sujet | Durée | Guide détaillé |
 |---|---|---:|---|
-| M00 | Environnement | 1 h 30 | [Fiche](M00-environnement.md) |
+| M00 | Environnement | 1 h 30 | [Guide de préparation VM](M00-guide-visuel.md) · [Fiche](M00-environnement.md) |
 | M01 | Fondamentaux et KRaft | 3 h | [Guide visuel](M01-guide-visuel.md) |
 | M02 | Administration et opérations | 3 h | [Guide visuel](M02-guide-visuel.md) |
 | M03 | Producteurs Python | 3 h 30 | [Guide visuel](M03-guide-visuel.md) |
@@ -24,9 +24,10 @@ Suivre M00 à M09 dans l'ordre. Chaque module guide l'apprenant par une mission,
 6. Exécuter les tests d'acceptation et documenter les limites.
 
 ## Modules pilotes et ressources
-- M01 : [guide](M01-guide-visuel.md), [notebook](../notebooks/M01-fondamentaux-kafka.ipynb), [validation](../scripts/validate-m01.sh), corrigé `instructor/M01-corrige-formateur.md`.
-- M02 : [guide](M02-guide-visuel.md), [Compose 3 nœuds](m02/docker-compose.yml), [validation](../scripts/validate-m02.sh), corrigé `instructor/M02-corrige-formateur.md`.
-- M03–M09 : guides visuels liés dans le tableau ; corrigés formateur correspondants dans `instructor/`.
+- M00 : [guide VM](M00-guide-visuel.md), [corrigés et grille formateur](../instructor/README.md).
+- M01 : [guide](M01-guide-visuel.md), [notebook](../notebooks/M01-fondamentaux-kafka.ipynb), [validation](../scripts/validate-m01.sh), corrigé dans `instructor/`.
+- M02 : [guide](M02-guide-visuel.md), [Compose 3 nœuds](m02/docker-compose.yml), [validation](../scripts/validate-m02.sh), corrigé dans `instructor/`.
+- M03–M09 : guides visuels liés dans le tableau ; corrigés correspondants dans `instructor/`.
 
 ## Atelier transversal
 [L'atelier raisonnement Kafka](atelier-raisonnement-kafka.md) couvre partitionnement/ordre, rejeu/idempotence, consumer lag, évolution de schéma et disponibilité multi-brokers. La [grille d'évaluation](../evaluations/grille-evaluation-pratique.md) mesure cadrage, prédiction, expérimentation, observation, diagnostic, décision, validation et communication.
