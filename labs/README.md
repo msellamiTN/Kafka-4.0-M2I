@@ -8,7 +8,7 @@ Suivre M00 à M09 dans l'ordre. Le parcours apprenant doit être réalisable san
 | M01 | Fondamentaux et KRaft | 3 h | [Guide pas à pas](M01-guide-visuel.md) · [Journal apprenant](M01-journal.md) |
 | M02 | Administration et opérations | 3 h | [Guide pas à pas](M02-guide-visuel.md) · [Journal apprenant](M02-journal.md) |
 | M03 | Producteurs Python | 3 h 30 | [Guide pas à pas](M03-guide-visuel.md) · [Journal apprenant](M03-journal.md) |
-| M04 | Consommateurs et groupes | 3 h 30 | [Guide visuel](M04-guide-visuel.md) |
+| M04 | Consommateurs et groupes | 3 h 30 | [Guide pas à pas](M04-guide-visuel.md) · [Journal apprenant](M04-journal.md) |
 | M05 | Avro et Schema Registry | 3 h | [Guide visuel](M05-guide-visuel.md) |
 | M06 | Traitement de flux et Kafka Streams | 4 h | [Guide visuel](M06-guide-visuel.md) |
 | M07 | Kafka Connect | 3 h | [Guide visuel](M07-guide-visuel.md) |
@@ -45,7 +45,8 @@ Les figures doivent expliquer le concept ou l'action : architecture, séquence, 
 - M01 : [guide pas à pas](M01-guide-visuel.md), [journal apprenant](M01-journal.md), [notebook](../notebooks/M01-fondamentaux-kafka.ipynb), [validation](../scripts/validate-m01.sh), corrigé dans `instructor/`.
 - M02 : [guide pas à pas](M02-guide-visuel.md), [journal apprenant](M02-journal.md), [Compose 3 nœuds](m02/docker-compose.yml), [validation](../scripts/validate-m02.sh), corrigé dans `instructor/`.
 - M03 : [guide pas à pas](M03-guide-visuel.md), [journal apprenant](M03-journal.md), [producteur Python](../src/producers/orders_producer.py), [validation](../scripts/validate-m03.sh), corrigé dans `instructor/`.
-- M04–M09 : guides visuels liés dans le tableau ; corrigés correspondants dans `instructor/`.
+- M04 : [guide pas à pas](M04-guide-visuel.md), [journal apprenant](M04-journal.md), [consommateur Python](../src/consumers/orders_consumer.py), [validation](../scripts/validate-m04.sh), corrigé dans `instructor/`.
+- M05–M09 : guides visuels liés dans le tableau ; corrigés correspondants dans `instructor/`.
 
 ## Atelier transversal
 
