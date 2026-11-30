@@ -31,3 +31,8 @@ Suivre les modules M00 à M09 dans l'ordre. Chaque fiche décrit une compétence
 La [grille d'évaluation pratique](../evaluations/grille-evaluation-pratique.md) mesure le cadrage, la prédiction, l'expérimentation, l'observation, le diagnostic, la décision, la validation et la communication.
 
 **Important :** le Compose de base est mono-broker. Les expériences de réplication et de failover nécessitent une topologie multi-brokers distincte.
+
+
+## Module pilote M01
+
+Le module M01 dispose désormais d'un [guide visuel pas-à-pas](M01-guide-visuel.md), d'un [notebook expérimental](../notebooks/M01-fondamentaux-kafka.ipynb), de figures originales intégrées, d'un [script de validation](../scripts/validate-m01.sh) et d'un corrigé formateur séparé dans `instructor/`.
