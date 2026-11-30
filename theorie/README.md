@@ -1,0 +1,34 @@
+# Parcours théorique — Apache Kafka 4.0
+
+Chaque laboratoire est précédé d'une leçon **Learn** : objectifs, modèle mental, explication, illustration, exemple métier, synthèse et auto-évaluation. La progression suit Learn → Observe → Practice → Validate.
+
+| Leçon | Théorie | Laboratoire |
+|---|---|---|
+| T01 | Event streaming, événements, architecture événementielle | M01 |
+| T02 | Architecture Kafka, brokers, contrôleurs, clients et APIs | M01–M02 |
+| T03 | Topics, partitions, journal, offsets, réplication et KRaft | M01–M02 |
+| T04 | Producteurs, consommateurs, groupes et garanties de livraison | M03–M04 |
+| T05 | Sérialisation, contrats de données, Avro et Schema Registry | M05 |
+| T06 | Kafka Connect et Kafka Streams | M06–M07 |
+| T07 | Sécurité, exploitation, observabilité et dimensionnement | M08–M09 |
+
+## Référentiel et provenance
+
+Contenu rédigé pour DATA2AI Academy. Les concepts Kafka sont recoupés avec la documentation officielle Apache Kafka 4.0 et Confluent. La structuration par objectifs, chapitres, activités, labs et évaluation s'inspire des pratiques de formation Linux Foundation. Ce cours n'est ni un cours officiel Confluent, ni un cours certifié Linux Foundation.
+
+- [Apache Kafka 4.0 — Documentation](https://kafka.apache.org/40/documentation/)
+- [Apache Kafka 4.0 — Design](https://kafka.apache.org/40/documentation/#design)
+- [Confluent — Kafka Design](https://docs.confluent.io/kafka/design/index.html)
+- [Confluent — Kafka fundamentals](https://docs.confluent.io/platform/current/get-started/kafka-basics.html)
+- [Confluent — Schema Registry](https://docs.confluent.io/platform/current/schema-registry/fundamentals/index.html)
+- [Confluent — Kafka Connect](https://docs.confluent.io/platform/current/connect/index.html)
+- [Confluent — Kafka Streams](https://docs.confluent.io/platform/current/streams/concepts.html)
+- [Linux Foundation — Catalogue de formation](https://training.linuxfoundation.org/full-catalog/)
+
+## Illustrations
+
+Les fichiers SVG dans assets/ sont des schémas originaux DATA2AI, pas des reproductions de figures d'éditeurs. Les liens officiels permettent d'approfondir les sujets et de consulter les diagrammes publiés par les projets. Les logos officiels ne sont pas incorporés sans autorisation.
+
+## Critère de maîtrise
+
+L'apprenant explique le concept, lit le schéma, prédit le comportement d'un scénario, puis vérifie sa prédiction dans le laboratoire.
