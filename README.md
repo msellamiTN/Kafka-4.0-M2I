@@ -55,12 +55,12 @@ Parcours autonome et progressif en français, construit à partir du programme M
 
 ## Illustrations pédagogiques
 
-Les SVG sont des schémas originaux DATA2AI conçus pour le cours :
+Les SVG sont des schémas originaux DATA2AI conçus pour le cours. Une figure officielle Apache Kafka est intégrée depuis le site source avec crédit et lien dans le cours T03 :
 - [Architecture événementielle](assets/event-streaming.svg)
 - [Architecture logique Kafka](assets/kafka-architecture.svg)
 - [Topics et partitions](assets/topic-partitions.svg)
 
-Les références vers les documentations officielles Apache Kafka, Confluent et Linux Foundation sont regroupées dans [le parcours théorique](theorie/README.md). Les SVG ne sont pas des reproductions de figures propriétaires ; les pages officielles sont proposées pour consulter leurs propres schémas et approfondir les sujets.
+Les références vers les documentations officielles Apache Kafka, Confluent et Linux Foundation, ainsi que les crédits des visuels tiers, sont regroupées dans [le parcours théorique](theorie/README.md). Les SVG ne sont pas des reproductions de figures propriétaires ; les pages officielles sont proposées pour consulter leurs propres schémas et approfondir les sujets.
 
 ## Cas fil rouge : Retail Real-Time Intelligence
 
