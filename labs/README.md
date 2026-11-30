@@ -6,7 +6,7 @@ Suivre M00 à M09 dans l'ordre. Le parcours apprenant doit être réalisable san
 |---|---|---:|---|
 | M00 | Environnement | 1 h 30 | [Guide de préparation VM](M00-guide-visuel.md) · [Fiche](M00-environnement.md) |
 | M01 | Fondamentaux et KRaft | 3 h | [Guide pas à pas](M01-guide-visuel.md) · [Journal apprenant](M01-journal.md) |
-| M02 | Administration et opérations | 3 h | [Guide visuel](M02-guide-visuel.md) |
+| M02 | Administration et opérations | 3 h | [Guide pas à pas](M02-guide-visuel.md) · [Journal apprenant](M02-journal.md) |
 | M03 | Producteurs Python | 3 h 30 | [Guide visuel](M03-guide-visuel.md) |
 | M04 | Consommateurs et groupes | 3 h 30 | [Guide visuel](M04-guide-visuel.md) |
 | M05 | Avro et Schema Registry | 3 h | [Guide visuel](M05-guide-visuel.md) |
@@ -43,7 +43,7 @@ Les figures doivent expliquer le concept ou l'action : architecture, séquence, 
 
 - M00 : [guide VM](M00-guide-visuel.md), [corrigés et grille formateur](../instructor/README.md).
 - M01 : [guide pas à pas](M01-guide-visuel.md), [journal apprenant](M01-journal.md), [notebook](../notebooks/M01-fondamentaux-kafka.ipynb), [validation](../scripts/validate-m01.sh), corrigé dans `instructor/`.
-- M02 : [guide](M02-guide-visuel.md), [Compose 3 nœuds](m02/docker-compose.yml), [validation](../scripts/validate-m02.sh), corrigé dans `instructor/`.
+- M02 : [guide pas à pas](M02-guide-visuel.md), [journal apprenant](M02-journal.md), [Compose 3 nœuds](m02/docker-compose.yml), [validation](../scripts/validate-m02.sh), corrigé dans `instructor/`.
 - M03–M09 : guides visuels liés dans le tableau ; corrigés correspondants dans `instructor/`.
 
 ## Atelier transversal
