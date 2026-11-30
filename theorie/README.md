@@ -32,3 +32,14 @@ Les fichiers SVG dans assets/ sont des schémas originaux DATA2AI, pas des repro
 ## Critère de maîtrise
 
 L'apprenant explique le concept, lit le schéma, prédit le comportement d'un scénario, puis vérifie sa prédiction dans le laboratoire.
+
+
+## Galerie de références visuelles officielles
+
+### Apache Kafka 4.0 — partitionnement d'un topic
+
+![Figure Apache Kafka : producteurs écrivant dans les partitions P1 à P4 ; les événements ayant la même clé sont routés vers la même partition](https://kafka.apache.org/images/streams-and-tables-p1_p4.png)
+
+**Crédit :** Apache Kafka Project, documentation *Introduction*, figure « This example topic has four partitions P1–P4 ». Source originale : [kafka.apache.org/40/getting-started/introduction](https://kafka.apache.org/40/getting-started/introduction/). Image servie depuis le site officiel : [streams-and-tables-p1_p4.png](https://kafka.apache.org/images/streams-and-tables-p1_p4.png). Consultation : 30 novembre 2026.
+
+Cette illustration est intégrée depuis l'hébergement officiel Apache Kafka, sans copie locale ni modification. Pour toute redistribution autonome de l'image, vérifier les conditions de licence et conserver les mentions de provenance. Les schémas SVG DATA2AI du dépôt sont des créations originales et sont signalés comme tels.
