@@ -62,3 +62,19 @@ Producteur idempotent et traitement métier idempotent ne sont pas synonymes. Le
 - [Kafka 4.0 — Producer configs](https://kafka.apache.org/40/documentation/#producerconfigs)
 - [Kafka 4.0 — Consumer configs](https://kafka.apache.org/40/documentation/#consumerconfigs)
 - [Confluent — Kafka Design](https://docs.confluent.io/kafka/design/index.html)
+
+## Approfondissement — batches, groupes et livraison
+
+![Cycle producer](../assets/diagrams/producer-acks.svg)
+
+Le producteur sérialise, partitionne, accumule les records en batches puis envoie au leader. batch.size, linger.ms, compression, retries et acks influencent débit, latence et fiabilité.
+
+![Consumer group](../assets/diagrams/consumer-groups.svg)
+
+Dans un groupe, une partition est affectée à un membre à la fois. Plus de consommateurs que de partitions n'augmente pas le parallélisme de ce topic. L'arrivée ou le départ d'un membre peut provoquer un rebalance.
+
+![Delivery semantics](../assets/diagrams/delivery-semantics.svg)
+
+At-most-once peut perdre ; at-least-once peut dupliquer ; exactly-once Kafka est limité au périmètre transactionnel Kafka configuré. Pour un effet externe, utiliser une clé d'idempotence/déduplication dans le système cible. Commit après traitement : doublon possible en cas de crash avant commit. Commit avant traitement : perte possible.
+
+**Checkpoint :** concevez le traitement d'un événement PaymentAuthorized si le service tombe après l'écriture SQL mais avant le commit Kafka.

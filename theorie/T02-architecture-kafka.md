@@ -71,3 +71,15 @@ Broker et contrôleur ont des responsabilités différentes. Les clients sont ex
 - [Kafka 4.0 — Introduction](https://kafka.apache.org/40/documentation/#introduction)
 - [Kafka 4.0 — KRaft](https://kafka.apache.org/40/documentation/#kraft)
 - [Confluent — Platform overview](https://docs.confluent.io/platform/current/overview.html)
+
+## Approfondissement — chemin de données et KRaft
+
+![Quorum KRaft](../assets/diagrams/kraft-quorum.svg)
+
+**Plan de contrôle :** quorum de contrôleurs KRaft et journal de métadonnées. **Plan de données :** producers, brokers, partitions, réplication et consumers. Un broker héberge des réplicas et sert les requêtes client ; les contrôleurs maintiennent les métadonnées et la coordination.
+
+**Chemin d'écriture :** découverte métadonnées → partitionnement côté client → requête vers leader → append au journal → réplication selon la configuration → acknowledgement. **Chemin de lecture :** join group → affectation → fetch auprès des leaders → traitement → commit offset.
+
+Documentez listeners, advertised.listeners, réseau, stockage, nombre de brokers/controllers, domaines de panne et supervision avant de déployer.
+
+**Checkpoint :** retracez un record depuis l'appel producer jusqu'au broker leader sans confondre controller et broker.

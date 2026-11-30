@@ -41,3 +41,13 @@ Kafka stocke des octets ; les applications ont besoin d'un contrat. Le schéma n
 
 - [Confluent — Schema Registry fundamentals](https://docs.confluent.io/platform/current/schema-registry/fundamentals/index.html)
 - [Confluent — Schema evolution](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html)
+
+## Approfondissement — évolution des contrats
+
+![Évolution de schéma](../assets/diagrams/schema-evolution.svg)
+
+Un contrat décrit plus que les types : sémantique, unités, nullabilité, règles qualité, propriétaire et sensibilité. Backward signifie nouveau lecteur avec anciennes données ; forward signifie ancien lecteur avec nouvelles données ; full vise les deux directions. Les variantes transitive examinent plusieurs versions précédentes. Le résultat dépend du format, des règles et du mode configuré.
+
+**Exercice :** v1 contient order_id et amount ; v2 ajoute currency. Définissez une évolution compatible, testez-la avec le registre choisi et vérifiez les deux consommateurs.
+
+Ne supposez pas que Confluent Schema Registry et Apicurio sont interchangeables : vérifier API, wire format, converters et sérialiseurs.

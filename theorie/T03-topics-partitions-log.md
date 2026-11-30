@@ -73,3 +73,13 @@ La figure ci-dessous est publiée dans la documentation officielle Kafka 4.0. El
 3. Les événements de même clé sont envoyés à la même partition par le partitionneur utilisé.
 4. L'ordre est garanti à l'intérieur de chaque partition, mais la figure ne représente pas un ordre total entre P1 et P4.
 5. Le choix de clé détermine donc l'unité métier pour laquelle on veut préserver l'ordre.
+
+## Approfondissement — réplication et ISR
+
+![Réplication](../assets/diagrams/replication-isr.svg)
+
+Chaque partition possède un leader et des followers. ISR désigne les réplicas considérés synchronisés selon les règles Kafka. Avec acks=all, min.insync.replicas fixe le nombre minimal de réplicas synchronisés requis pour accepter l'écriture. Cette protection peut rendre les écritures indisponibles si le nombre de réplicas disponibles devient insuffisant.
+
+**Retention delete** retire des segments éligibles selon temps/taille. **Compaction** conserve les dernières valeurs par clé selon les règles de compactage et tombstones ; ce n'est pas un historique d'audit complet.
+
+**Exercice :** pour 12 partitions et RF=3 sur trois brokers, dessinez les réplicas puis simulez la perte d'un broker. Expliquez pourquoi un cluster mono-broker ne permet pas de tester ce scénario.

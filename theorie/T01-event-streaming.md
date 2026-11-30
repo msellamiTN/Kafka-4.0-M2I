@@ -61,3 +61,13 @@ Kafka n'est pas automatiquement le meilleur choix pour toute communication synch
 
 - [Kafka 4.0 — Introduction](https://kafka.apache.org/40/documentation/#introduction)
 - [Confluent — Kafka fundamentals](https://docs.confluent.io/platform/current/get-started/kafka-basics.html)
+
+## Approfondissement — concevoir les événements
+
+Un événement peut être une notification légère, un transfert d'état (event-carried state transfer) ou un élément d'un modèle event sourcing. Event sourcing est un choix d'architecture applicative, pas une propriété automatique de Kafka. Un contrat robuste précise event_id, event_type, version, occurred_at, clé métier, producteur et sémantique des champs.
+
+**Scénario :** OrderCreated → OrderPaid → OrderPacked → OrderShipped. Choisissez order_id comme clé si l'ordre par commande est l'invariant. Prévoyez déduplication par event_id et rejeu contrôlé pour reconstruire une projection.
+
+**Pièges :** événements ambigus, champs sans unités, timestamps confondus, clés non stables, supposition d'un ordre global.
+
+**Checkpoint :** expliquez pourquoi le producteur ne connaît pas ses consommateurs et quelles responsabilités restent aux applications.

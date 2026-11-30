@@ -102,3 +102,13 @@ Voir [docs/installation.md](docs/installation.md) avant le premier démarrage.
 | Projet intégrateur | 40 % |
 
 **Éditeur pédagogique : DATA2AI Academy** — Comprendre → Observer → Construire → Valider → Diagnostiquer.
+
+## Parcours autonome professionnalisé
+
+- [Guide de l'apprenant](theorie/guide-autonomie.md)
+- [Cours théoriques T01–T07](theorie/README.md)
+- [Glossaire Kafka](theorie/glossaire.md)
+- [Quiz final](evaluations/quiz-final.md)
+- [Références et crédits visuels](references/credits-visuels.md)
+
+Les figures originales sont dans `assets/diagrams/`. Les visuels tiers sont attribués et référencés dans leur source. Ce cours est indépendant de l'Apache Software Foundation, Confluent et Linux Foundation.
