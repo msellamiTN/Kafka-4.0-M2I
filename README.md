@@ -6,9 +6,9 @@
 [![Environnement](https://img.shields.io/badge/Ubuntu-Docker%20Compose-orange)]()
 [![Langue](https://img.shields.io/badge/Langue-Fran%C3%A7ais-blue)]()
 
-Parcours autonome et progressif en français, construit à partir du programme M2i BIG-KAFKA 4.0 et enrichi de cours théoriques illustrés, de laboratoires guidés et d'un projet intégrateur.
+Parcours autonome en français, construit à partir du programme M2i BIG-KAFKA 4.0 et enrichi de théorie illustrée, laboratoires, défis de raisonnement et projet intégrateur.
 
-> **Approche pédagogique :** Learn → Observe → Practice → Validate. Chaque laboratoire est précédé d'une leçon théorique illustrée.
+> **Méthode :** Anticiper → Expérimenter → Diagnostiquer → Décider → Prouver. L'apprenant ne se contente pas de suivre une recette : il formule des hypothèses, lit les preuves et défend ses choix.
 
 ## Positionnement
 
@@ -17,7 +17,7 @@ Parcours autonome et progressif en français, construit à partir du programme M
 | Public | Développeurs, ingénieurs data, architectes applicatifs |
 | Prérequis | Bases Python/Java et ligne de commande Linux |
 | Niveau | Intermédiaire |
-| Durée indicative | 30 à 35 heures |
+| Durée indicative | 30 à 35 heures, hors approfondissements |
 | Modalité | Autoformation, cours, labs, défis et capstone |
 | Environnement | Ubuntu, Docker Engine, Docker Compose, Python, JupyterLab |
 | Langages | Python pour Producer/Consumer ; Java pour Kafka Streams |
@@ -34,7 +34,7 @@ Parcours autonome et progressif en français, construit à partir du programme M
 | T06 | Kafka Connect et Kafka Streams | M06–M07 |
 | T07 | Sécurité, exploitation, observabilité et dimensionnement | M08–M09 |
 
-➡️ **[Accéder aux cours théoriques](theorie/README.md)**
+➡️ [Cours théoriques](theorie/README.md)
 
 ## Parcours Practice — laboratoires
 
@@ -51,20 +51,19 @@ Parcours autonome et progressif en français, construit à partir du programme M
 | M08 | Fiabilité, performances et dépannage | 3 h |
 | M09 | Projet intégrateur Retail Real-Time Intelligence | 5 h |
 
-➡️ **[Index des laboratoires](labs/README.md)**
+➡️ [Index des laboratoires](labs/README.md)
 
-## Illustrations pédagogiques
+### Design pédagogique pratique
 
-Les SVG sont des schémas originaux DATA2AI conçus pour le cours. Une figure officielle Apache Kafka est intégrée depuis le site source avec crédit et lien dans le cours T03 :
-- [Architecture événementielle](assets/event-streaming.svg)
-- [Architecture logique Kafka](assets/kafka-architecture.svg)
-- [Topics et partitions](assets/topic-partitions.svg)
+Chaque TP s'appuie sur des prédictions, des expériences contrôlées, des incidents à diagnostiquer, des décisions techniques et des preuves reproductibles.
 
-Les références vers les documentations officielles Apache Kafka, Confluent et Linux Foundation, ainsi que les crédits des visuels tiers, sont regroupées dans [le parcours théorique](theorie/README.md). Les SVG ne sont pas des reproductions de figures propriétaires ; les pages officielles sont proposées pour consulter leurs propres schémas et approfondir les sujets.
+- [Standard pédagogique et progression](docs/methode-pedagogique.md)
+- [Atelier transversal de raisonnement Kafka](labs/atelier-raisonnement-kafka.md)
+- [Grille d'évaluation pratique](evaluations/grille-evaluation-pratique.md)
 
 ## Cas fil rouge : Retail Real-Time Intelligence
 
-Une marketplace traite les commandes, paiements, mouvements de stock et activités clients en temps réel. Topics : retail.orders, retail.payments, retail.inventory, retail.customer-events, retail.orders-enriched et retail.orders.dlq.
+Une marketplace traite commandes, paiements, mouvements de stock et activités clients en temps réel. Topics : `retail.orders`, `retail.payments`, `retail.inventory`, `retail.customer-events`, `retail.orders-enriched` et `retail.orders.dlq`.
 
 ## Démarrage rapide
 
@@ -79,8 +78,6 @@ docker compose ps
 - Kafka UI : http://localhost:8080
 - Kafka depuis Ubuntu : localhost:9092
 - Kafka depuis les conteneurs : kafka:29092
-
-Services d'intégration optionnels : `docker compose --profile integration up -d --build`.
 
 Voir [docs/installation.md](docs/installation.md) avant le premier démarrage.
 
@@ -101,9 +98,9 @@ Voir [docs/installation.md](docs/installation.md) avant le premier démarrage.
 | Travaux pratiques | 40 % |
 | Projet intégrateur | 40 % |
 
-**Éditeur pédagogique : DATA2AI Academy** — Comprendre → Observer → Construire → Valider → Diagnostiquer.
+La correction valorise la qualité du raisonnement et des preuves, pas seulement le résultat final.
 
-## Parcours autonome professionnalisé
+## Ressources
 
 - [Guide de l'apprenant](theorie/guide-autonomie.md)
 - [Cours théoriques T01–T07](theorie/README.md)
@@ -111,4 +108,4 @@ Voir [docs/installation.md](docs/installation.md) avant le premier démarrage.
 - [Quiz final](evaluations/quiz-final.md)
 - [Références et crédits visuels](references/credits-visuels.md)
 
-Les figures originales sont dans `assets/diagrams/`. Les visuels tiers sont attribués et référencés dans leur source. Ce cours est indépendant de l'Apache Software Foundation, Confluent et Linux Foundation.
+Les figures originales sont dans `assets/diagrams/`. Ce cours est indépendant de l'Apache Software Foundation, Confluent et Linux Foundation.
