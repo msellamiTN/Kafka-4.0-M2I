@@ -14,3 +14,14 @@ Le Compose par défaut contient un seul broker et un facteur de réplication de 
 
 ## Défi
 Rédiger un runbook pour un topic dont l'empreinte de rétention augmente rapidement.
+
+
+## Parcours M02 enrichi
+
+- [Guide visuel et TP détaillé](M02-guide-visuel.md)
+- [Compose dédié à trois nœuds KRaft](m02/docker-compose.yml)
+- [Corrigé formateur](../instructor/M02-corrige-formateur.md) — réservé aux formateurs
+- [Script de validation](../scripts/validate-m02.sh)
+- [Figure réplication et ISR](../assets/diagrams/replication-isr.svg)
+
+Le Compose multi-nœuds est séparé du Compose principal pour éviter toute confusion entre le laboratoire mono-broker et l'expérience de réplication.
