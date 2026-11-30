@@ -21,3 +21,13 @@ Pourquoi un offset est-il propre à une partition ? Quelle garantie d'ordre Kafk
 
 ## Preuves
 Commandes, description des topics et note d'architecture.
+
+
+## Parcours M01 enrichi
+
+- [Guide visuel et TP détaillé](M01-guide-visuel.md)
+- [Notebook expérimental](../notebooks/M01-fondamentaux-kafka.ipynb)
+- [Corrigé formateur](../instructor/M01-corrige-formateur.md) — réservé aux formateurs
+- [Script de validation](../scripts/validate-m01.sh)
+
+Figures : [routage record → partition](../assets/diagrams/m01-record-routing.svg) · [rôles KRaft](../assets/diagrams/m01-kraft-roles.svg).
