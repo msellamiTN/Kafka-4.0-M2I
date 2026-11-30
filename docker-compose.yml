@@ -40,6 +40,16 @@ services:
       KAFKA_CLUSTERS_0_NAME: data2ai-local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
 
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: data2ai-portainer
+    restart: unless-stopped
+    ports:
+      - "9443:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+
   jupyter:
     build:
       context: .
@@ -93,3 +103,4 @@ services:
 
 volumes:
   kafka-data:
+  portainer-data:
