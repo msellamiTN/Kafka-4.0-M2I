@@ -4,7 +4,7 @@
 
 ## Objectifs
 
-Construire une topologie Java, distinguer KStream/KTable, opérations stateless/stateful, event time/processing time, fenêtres, grace period, repartitionnement, state stores et garanties de traitement.
+Construire une topologie Java, distinguer KStream/KTable, opérations stateless/stateful, event time/processing time, fenêtres, grace period, repartitionnement, state stores et garanties.
 
 ## Environnement
 
@@ -15,7 +15,7 @@ JDK 21, Maven, broker Kafka 4.0.0. Créer le topic `retail.orders` et produire d
 ```mermaid
 flowchart LR
  I[retail.orders] --> S[Source KStream]
- S --> V[Validation]
+ S --> V[Validation JSON]
  V --> K[Re-key by customer_id]
  K --> W[Windowed aggregate 5m]
  W --> ST[State Store]
@@ -35,23 +35,31 @@ flowchart LR
 
 ## Mission
 
-Lire `OrderCreated`, convertir le montant en centimes, agréger par client dans des fenêtres tumbling de cinq minutes et publier les mises à jour dans le topic de sortie. La clé d'origine peut être `order_id` ; l'agrégation par `customer_id` impose un changement de clé et donc un repartitionnement.
+Lire `OrderCreated`, convertir le montant `amount_minor` en centimes, agréger par client dans des fenêtres tumbling de cinq minutes et publier les mises à jour dans le topic de sortie. La clé d'origine peut être `order_id` ; l'agrégation par `customer_id` impose un changement de clé et donc un repartitionnement.
 
-## Implémentation pédagogique
+## Implémentation Java
 
-Le code exécutable se trouve sous `streams-java/`. Le parser doit être aligné sur le contrat et le timestamp extractor sur le champ `event_time`. Le squelette regex n'est pas un parseur JSON robuste ; la version finale doit utiliser Jackson et être couverte par tests.
+Le code exécutable se trouve sous `streams-java/`. Il utilise Jackson pour lire le JSON, `event_time` comme timestamp d'événement et un montant entier en unités mineures. Ce choix rend le calcul monétaire déterministe ; le format doit rester identique au catalogue métier.
 
 ## TopologyTestDriver
 
-Écrire des tests déterministes qui :
-1. injectent plusieurs commandes d'un même client ;
-2. vérifient la somme en centimes ;
-3. injectent deux clients différents ;
-4. vérifient les fenêtres distinctes ;
-5. testent un événement tardif avant/après grace period ;
-6. testent un payload invalide.
+La suite JUnit doit :
+1. injecter plusieurs commandes d'un même client ;
+2. vérifier la somme en centimes ;
+3. injecter deux clients différents ;
+4. vérifier les fenêtres distinctes ;
+5. tester un événement tardif avant/après grace period ;
+6. tester un payload invalide.
 
 Comparer les sorties à un oracle Java indépendant, pas à la même fonction de calcul que la topologie.
+
+## Exécution et tests
+
+```bash
+cd streams-java
+mvn test
+mvn exec:java -Dexec.mainClass=com.data2ai.academy.OrdersAggregation
+```
 
 ## Exactly-once
 
