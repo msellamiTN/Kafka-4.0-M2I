@@ -1,8 +1,7 @@
-confluent-kafka[avro,schemaregistry]>=2.8,<3
+# Python dependencies are retained only for optional Jupyter visualization notebooks.
+# The Java-first course labs do not require Python or confluent-kafka.
 jupyterlab>=4,<5
 pandas>=2.2,<4
 requests>=2.32,<3
 matplotlib>=3.9,<4
 python-dotenv>=1,<2
-pytest>=8,<10
-fastavro>=1.9,<2
