@@ -3,6 +3,7 @@ package com.data2ai.academy.consumer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -26,6 +27,10 @@ public final class OrdersConsumer {
                 throw new IllegalArgumentException("Missing required field: " + field);
             }
         }
+        if (!node.get("event_time").isTextual()) {
+            throw new IllegalArgumentException("event_time must be an ISO-8601 string");
+        }
+        Instant.parse(node.get("event_time").asText());
         if (!node.hasNonNull("amount_minor") || !node.get("amount_minor").canConvertToLong()
                 || node.get("amount_minor").longValue() < 0) {
             throw new IllegalArgumentException("amount_minor must be a non-negative integer");
