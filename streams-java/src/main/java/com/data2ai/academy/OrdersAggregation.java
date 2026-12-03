@@ -1,12 +1,7 @@
 package com.data2ai.academy;
 
-import java.math.BigDecimal;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Properties;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.serialization.Serdes;
@@ -23,31 +18,53 @@ import org.apache.kafka.streams.kstream.Produced;
 import org.apache.kafka.streams.kstream.TimeWindows;
 import org.apache.kafka.streams.kstream.Windowed;
 import org.apache.kafka.streams.processor.TimestampExtractor;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
+/**
+ * Retail aggregate by customer and 5-minute event-time window.
+ * Monetary values are represented in minor units (for EUR, cents).
+ */
 public final class OrdersAggregation {
-    private static final Pattern CUSTOMER = Pattern.compile("\"customer_id\"\\s*:\\s*\"([^\"]+)\"");
-    private static final Pattern AMOUNT = Pattern.compile("\"amount\"\\s*:\\s*([0-9]+(?:\\.[0-9]{1,2})?)");
-    private static final Pattern EVENT_TIME = Pattern.compile("\"event_time\"\\s*:\\s*\"([^\"]+)\"");
-
+    private static final ObjectMapper JSON = new ObjectMapper();
     private OrdersAggregation() {}
 
-    private static String field(Pattern pattern, String json) {
-        Matcher matcher = pattern.matcher(json);
-        if (!matcher.find()) throw new IllegalArgumentException("Champ obligatoire absent: " + pattern);
-        return matcher.group(1);
+    static JsonNode parse(String json) {
+        try {
+            return JSON.readTree(json);
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Invalid OrderCreated JSON", ex);
+        }
     }
 
-    private static long amountInCents(String json) {
-        return new BigDecimal(field(AMOUNT, json)).movePointRight(2).longValueExact();
+    static long amountMinor(String json) {
+        JsonNode node = parse(json);
+        if (!node.hasNonNull("amount_minor") || !node.get("amount_minor").canConvertToLong()) {
+            throw new IllegalArgumentException("amount_minor must be an integer");
+        }
+        long amount = node.get("amount_minor").longValue();
+        if (amount < 0) throw new IllegalArgumentException("amount_minor must be >= 0");
+        return amount;
+    }
+
+    static String customerId(String json) {
+        JsonNode node = parse(json);
+        if (!node.hasNonNull("customer_id") || !node.get("customer_id").isTextual()
+                || node.get("customer_id").asText().isBlank()) {
+            throw new IllegalArgumentException("customer_id is required");
+        }
+        return node.get("customer_id").asText();
     }
 
     public static final class OrderTimestampExtractor implements TimestampExtractor {
         @Override
         public long extract(ConsumerRecord<Object, Object> record, long partitionTime) {
             try {
-                return Instant.parse(field(EVENT_TIME, String.valueOf(record.value()))).toEpochMilli();
+                JsonNode node = parse(String.valueOf(record.value()));
+                if (!node.hasNonNull("event_time")) throw new IllegalArgumentException("event_time is required");
+                return java.time.Instant.parse(node.get("event_time").asText()).toEpochMilli();
             } catch (RuntimeException ex) {
-                throw new IllegalArgumentException("event_time ISO-8601 requis pour event-time", ex);
+                throw new IllegalArgumentException("event_time must be a UTC ISO-8601 instant", ex);
             }
         }
     }
@@ -60,7 +77,7 @@ public final class OrdersAggregation {
                 .withTimestampExtractor(new OrderTimestampExtractor())
         );
         KStream<String, Long> customerAmounts = orders.map((key, json) ->
-            KeyValue.pair(field(CUSTOMER, json), amountInCents(json)));
+            KeyValue.pair(customerId(json), amountMinor(json)));
 
         var totals = customerAmounts
             .groupByKey(Grouped.with(Serdes.String(), Serdes.Long()))
@@ -72,8 +89,8 @@ public final class OrdersAggregation {
             );
 
         totals.toStream()
-            .map((Windowed<String> windowed, Long cents) -> KeyValue.pair(
-                windowed.key() + "|" + windowed.window().start(), Long.toString(cents)))
+            .map((Windowed<String> w, Long cents) -> KeyValue.pair(
+                w.key() + "|" + w.window().start(), Long.toString(cents)))
             .to("retail.customer-sales-5m", Produced.with(Serdes.String(), Serdes.String()));
         return builder.build();
     }
