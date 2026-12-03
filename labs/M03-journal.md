@@ -1,115 +1,44 @@
-# M03 — Journal apprenant
+# M03 — Journal apprenant — Producer Java
 
-Nom :  
-Date :  
-OS / environnement :  
-Version Python :  
-Version confluent-kafka :  
-Bootstrap :
+JDK : ___ · Maven : ___ · Broker : ___ · Date : ___
 
-## 1. Prédictions
+## Prédictions
 
 | Question | Prédiction | Observation | Explication |
 |---|---|---|---|
-| Même clé, même partition ? | | | |
-| Clés différentes, partitions différentes ? | | | |
-| acks=all avec RF=1 = trois copies ? | | | |
-| Callback = traitement métier terminé ? | | | |
-| Débit acks=0 = débit confirmé ? | | | |
+| Même order_id : même partition ? | | | |
+| acks=all et RF=1 : combien de copies ? | | | |
+| Callback : livraison ou traitement aval ? | | | |
+| Idempotence Kafka : déduplication POST ? | | | |
 
-## 2. Environnement
+## Tests Maven
 
-- [ ] Compose démarré
-- [ ] Topic retail.orders présent avec 3 partitions
-- [ ] Dépendance installée
-- [ ] Version client notée
-- [ ] Kafka UI accessible
+Commande :  
+Résultat JUnit :  
+Version Kafka Client observée via `mvn dependency:tree` :  
 
-Sortie utile :
-~~~text
-À compléter
-~~~
+## Essai broker
 
-## 3. Producteur de référence
-
-Commande : `python src/producers/orders_producer.py`
-
-Résumé JSON :
-~~~json
-{}
-~~~
-
-Nombre demandé :  
-Soumis :  
+Nombre d'événements :  
 Callbacks réussis :  
 Erreurs :  
-Messages restant après flush :  
-Durée / débit :  
-Distribution par partition :
+Partition / offset observés :  
 
-## 4. Clé métier
+## Clé métier
 
-| Essai | Champ | Volume | Distribution observée |
-|---|---|---:|---|
-| A | order_id | | |
-| B | customer_id | | |
+Clé testée :  
+Besoin d'ordre correspondant :  
+Risque de partition chaude :  
 
-Justifier la clé au regard du besoin métier.
+## Benchmark
 
-## 5. Garanties
+| Configuration | Payload | Volume | Répétition | Durée | msg/s | Observations |
+|---|---:|---:|---:|---:|---:|---|
+| linger=0 / none | | | 1 | | | |
+| linger=0 / none | | | 2 | | | |
+| linger=10 / none | | | 1 | | | |
+| linger=10 / lz4 | | | 1 | | | |
 
-| Essai | acks | Idempotence | Résultat et limites |
-|---|---|---|---|
-| A | all | true | |
-| B | 1 | false | |
-| C | 0 | false | |
+## Décision métier
 
-Pourquoi ces résultats ne prouvent-ils pas à eux seuls durabilité et absence de doublons métier ?
-
-## 6. Benchmark
-
-Environnement matériel / CPU / mémoire :
-
-| Essai | count | linger | compression | répétition | durée (s) | msg/s | erreurs |
-|---|---:|---:|---|---:|---:|---:|---:|
-| Échauffement | | | | 0 | | | |
-| A | 10000 | 0 | none | 1 | | | |
-| A | 10000 | 0 | none | 2 | | | |
-| A | 10000 | 0 | none | 3 | | | |
-| B | 10000 | 20 | none | 1 | | | |
-| C | 10000 | 20 | lz4 | 1 | | | |
-| D | 10000 | 20 | zstd | 1 | | | |
-
-Analyser médiane, dispersion, CPU, latence et limites.
-
-## 7. Diagnostic
-
-| Symptôme | Fait observé | Hypothèse | Test discriminant | Correction |
-|---|---|---|---|---|
-| | | | | |
-
-## 8. Défi d'architecture
-
-Clé retenue :  
-RF / min ISR / acks :  
-Idempotence producteur :  
-Déduplication métier :  
-Gestion des erreurs :  
-Observabilité :  
-Limites :
-
-## 9. Auto-évaluation
-
-Score : 0 non acquis · 1 avec aide · 2 autonome · 3 expliquer et diagnostiquer.
-
-| Compétence | Score /3 | Preuve |
-|---|---:|---|
-| Configurer un producteur | | |
-| Choisir une clé métier | | |
-| Expliquer acks / ISR | | |
-| Distinguer idempotence technique et métier | | |
-| Traiter callbacks et erreurs | | |
-| Benchmark reproductible | | |
-| Diagnostiquer un échec | | |
-
-Question de synthèse : quelle garantie votre configuration apporte-t-elle réellement, et laquelle n'apporte-t-elle pas ?
+Comment empêcher une requête métier répétée de créer une deuxième commande ? Distinguer event_id, order_id et idempotence du protocole Kafka.
