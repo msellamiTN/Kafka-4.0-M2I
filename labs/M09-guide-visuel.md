@@ -1,57 +1,66 @@
-# M09 — Capstone : Retail Real-Time Intelligence
+# M09 — Capstone : Retail Real-Time Intelligence (Java)
 
-> Mission finale : concevoir, implémenter, tester et défendre un pipeline événementiel de marketplace.
+## Mission
+
+Concevoir, implémenter, tester et défendre un pipeline événementiel Retail basé sur Java 21 et Kafka 4.0. Le projet doit être reproductible à partir du dépôt.
 
 ## Architecture cible
+
 ```mermaid
 flowchart LR
- G[Order Generator] --> O[retail.orders]
- O --> V[Validation / Enrichment]
+ P[Java Order Producer] --> O[retail.orders]
+ O --> V[Java Validation / Enrichment]
  V --> E[retail.orders-enriched]
- E --> A[Window Aggregation]
+ E --> A[Kafka Streams Java]
  A --> R[retail.customer-sales-5m]
- P[Payments] --> PY[retail.payments]
- I[Inventory] --> IT[retail.inventory]
- V --> D[retail.orders.dlq]
- C[Kafka Connect plugin validé] <--> O
+ O --> C[Consumer Groups]
+ C --> D[retail.orders.dlq]
+ X[Kafka Connect — plugin vérifié] <--> O
 ```
 
-## Contraintes
-Clé alignée sur l'entité dont l'ordre est requis ; chaque événement porte event_id/type/timestamp ; schémas versionnés ; DLQ contient cause et corrélation sans boucle infinie ; commits/retries/doublons expliqués ; Kafka Streams Java distinct du Python ; mono-broker jamais présenté comme HA.
+## Contrat et topics
 
-## Étapes
-A. Catalogue topics : nom, partitions, RF, clé, rétention, format, propriétaire, données sensibles, consommateurs.
-B. Ingestion : commandes/paiements/stocks, callbacks, erreurs, débit, garanties.
-C. Validation/DLQ : champs/types/montants/timestamps ; ajouter error_code, error_message, source_topic, event_id, rejected_at.
-D. Consommation : group id versionné, commit après effet métier, idempotence.
-E. Schémas : v1/v2, compatibilité, registre et sérialiseur réellement testés.
-F. Streaming : agrégation client sur 5 min via Kafka Streams Java ou Python explicitement nommé.
-G. Connect : inventaire plugins et configuration exécutée, ou prérequis si plugin absent.
-H. Exploitation : scripts, validation, observabilité, runbook, nettoyage, limites.
+Suivre [le catalogue de domaine](../docs/domain-event-catalog.md). La clé est choisie selon l'invariant d'ordre métier. Les montants sont représentés en unités mineures entières. Les schémas v1/v2 sont testés avec le couple Registry/serializer retenu.
+
+## Work packages
+
+A. Architecture et catalogue : topics, clés, partitions, RF, rétention, format, owners, données sensibles.
+B. Ingestion Java : validation, callbacks, gestion d'erreur et rapport de débit.
+C. Consumer groups : offsets, retry, DLQ et déduplication métier par event_id.
+D. Contrats : Avro, évolution v1/v2 et résolution writer/reader.
+E. Streaming : Kafka Streams Java, agrégation customer sur fenêtres de cinq minutes.
+F. Connect : inventaire des plugins ; connecter seulement un plugin réellement présent.
+G. Fiabilité : tests unitaires, intégration et fault scenario M02.
+H. Exploitation : scripts, observabilité, runbook, nettoyage et limites.
 
 ## Tests d'acceptation
-1. Broker et topics accessibles.
-2. Producteur publie ≥100 événements déterministes.
-3. Valides vers topic enrichi ; invalides vers DLQ avec cause.
-4. Redémarrage sans perte de progression et doublons maîtrisés.
-5. Schéma v2 passe le test annoncé.
-6. Agrégat comparé à un oracle indépendant.
-7. Tests négatifs (topic absent, JSON invalide, plugin absent) donnent diagnostics explicites.
-8. Preuves reproductibles sur VM formateur.
+
+1. Infrastructure et topics disponibles.
+2. Producteur publie au moins 100 événements déterministes.
+3. Enregistrements invalides routés vers une quarantaine avec cause.
+4. Reprise consumer après interruption sans commit démontrée.
+5. Stratégie de doublon métier vérifiée.
+6. Schéma v2 passe le test de compatibilité annoncé.
+7. Agrégat comparé à un oracle indépendant.
+8. Plugin Connect inventorié et connecteur testé, ou prérequis explicitement documenté.
+9. Les tests négatifs donnent des diagnostics explicites.
+10. Les preuves sont reproductibles sur VM cible.
 
 ## Livrables
-Diagramme et ADR ; catalogue topics/contrats ; code/config/scripts/dépendances verrouillées ; tests et données ; résultats mesurés ; runbook ; démo 5 min.
+
+Diagramme et ADR, catalogue topics/contrats, code et POM, données de test, rapports de tests, mesures, runbook et démo technique de cinq minutes.
 
 ## Barème /100
+
 | Critère | Points |
 |---|---:|
-| Architecture/topics/partitionnement | 15 |
-| Producteurs/garanties | 15 |
-| Consumer groups/offsets/idempotence | 15 |
-| Contrats/évolution | 10 |
-| Traitement de flux | 15 |
-| Connect/intégration | 10 |
-| Tests/fiabilité/exploitation | 15 |
-| Documentation/défense | 5 |
+| Architecture / partitionnement | 15 |
+| Producer et garanties | 15 |
+| Consumer / offsets / idempotence | 15 |
+| Contrats et évolution | 10 |
+| Kafka Streams | 15 |
+| Connect | 10 |
+| Tests et exploitation | 15 |
+| Documentation / défense | 5 |
 
-**Blocage :** une affirmation exactly-once, HA ou zéro perte non justifiée invalide la partie fiabilité. Distinguer garanties prouvées, hypothèses et limites.
+Toute affirmation exactly-once, HA ou absence de perte doit être démontrée et bornée par son périmètre.
