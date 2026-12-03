@@ -1,25 +1,30 @@
 package com.data2ai.academy.producer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.Duration;
 import java.util.Properties;
 import java.util.concurrent.atomic.LongAdder;
-import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 public final class OrdersProducer implements AutoCloseable {
-    private final KafkaProducer<String, String> producer;
-    private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
+    private final Producer<String, String> producer;
+    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
     private final String topic;
     private final LongAdder delivered = new LongAdder();
     private final LongAdder failed = new LongAdder();
 
     public OrdersProducer(Properties properties, String topic) {
+        this(new org.apache.kafka.clients.producer.KafkaProducer<>(properties), topic);
+    }
+
+    OrdersProducer(Producer<String, String> producer, String topic) {
+        this.producer = producer;
         this.topic = topic;
-        this.producer = new KafkaProducer<>(properties);
     }
 
     public static Properties defaultProperties(String bootstrapServers, String clientId) {
@@ -56,17 +61,11 @@ public final class OrdersProducer implements AutoCloseable {
             event.eventId(), event.orderId(), metadata.topic(), metadata.partition(), metadata.offset());
     }
 
-    public void flush(Duration timeout) {
-        producer.flush(timeout);
-    }
-
+    public void flush(Duration timeout) { producer.flush(timeout); }
     public long deliveredCount() { return delivered.sum(); }
     public long failedCount() { return failed.sum(); }
 
-    @Override
-    public void close() {
-        producer.close(Duration.ofSeconds(10));
-    }
+    @Override public void close() { producer.close(Duration.ofSeconds(10)); }
 
     public static void main(String[] args) throws Exception {
         String bootstrap = System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092");
