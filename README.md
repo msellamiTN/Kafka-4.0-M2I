@@ -9,6 +9,14 @@ Parcours autonome en français, avec théorie illustrée, laboratoires progressi
 
 > **Méthode :** Anticiper → Expérimenter → Diagnostiquer → Décider → Prouver.
 
+## Référentiel qualité et conception pédagogique
+
+- [Standard de qualité pédagogique](docs/standard-qualite-pedagogique.md)
+- [Audit du support source Apache Kafka 4.0](docs/audit-support-apache-kafka-4.md)
+- [Matrice d’alignement Learn / Practice / Assessment](docs/matrice-alignement-support-parcours.md)
+
+Le support présentiel fourni sert de référence de couverture ; le parcours GitHub conserve ses propres choix d’environnement et explicite les différences de langage et d’intégration.
+
 ## Positionnement
 | Élément | Description |
 |---|---|
