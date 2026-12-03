@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -44,7 +46,21 @@ public final class OrdersConsumer {
         return props;
     }
 
-    public static void main(String[] args) {
+    static long processBatch(Consumer<String, String> consumer, ConsumerRecords<String, String> records) throws Exception {
+        long processed = 0;
+        for (ConsumerRecord<String, String> record : records) {
+            JsonNode event = validate(record.value());
+            System.out.printf("PROCESSED eventId=%s orderId=%s partition=%d offset=%d%n",
+                event.get("event_id").asText(), event.get("order_id").asText(),
+                record.partition(), record.offset());
+            TopicPartition partition = new TopicPartition(record.topic(), record.partition());
+            consumer.commitSync(Map.of(partition, new OffsetAndMetadata(record.offset() + 1)));
+            processed++;
+        }
+        return processed;
+    }
+
+    public static void main(String[] args) throws Exception {
         String bootstrap = System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092");
         String topic = System.getenv().getOrDefault("KAFKA_TOPIC", "retail.orders");
         String groupId = System.getenv().getOrDefault("KAFKA_GROUP_ID", "retail-orders-consumer-v1");
@@ -56,22 +72,12 @@ public final class OrdersConsumer {
             consumer.subscribe(List.of(topic));
             while (maxMessages == 0 || processed < maxMessages) {
                 ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(500));
-                for (ConsumerRecord<String, String> record : records) {
-                    try {
-                        JsonNode event = validate(record.value());
-                        // Production work is intentionally replaced by a visible lab action.
-                        System.out.printf("PROCESSED eventId=%s orderId=%s partition=%d offset=%d%n",
-                            event.get("event_id").asText(), event.get("order_id").asText(),
-                            record.partition(), record.offset());
-                        processed++;
-                    } catch (Exception processingFailure) {
-                        System.err.printf("PROCESSING_FAILED partition=%d offset=%d reason=%s%n",
-                            record.partition(), record.offset(), processingFailure.getMessage());
-                        // Stop without committing this record; a controlled retry/DLQ is a later exercise.
-                        throw new IllegalStateException("Processing failed; offset not committed", processingFailure);
-                    }
+                try {
+                    processed += processBatch(consumer, records);
+                } catch (Exception processingFailure) {
+                    System.err.printf("PROCESSING_FAILED reason=%s%n", processingFailure.getMessage());
+                    throw processingFailure;
                 }
-                if (!records.isEmpty()) consumer.commitSync();
             }
         }
     }
