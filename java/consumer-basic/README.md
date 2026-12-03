@@ -1,15 +1,15 @@
 # M04 — Consumer Java natif
 
 ## Compiler et tester
-
 ```bash
 cd java/consumer-basic
 mvn test
 mvn package
 ```
 
-## Consommer
+Les tests valident le contrat et utilisent `MockConsumer` pour vérifier le commit de la position suivante, après traitement réussi, sans broker réel.
 
+## Consommer
 ```bash
 KAFKA_BOOTSTRAP_SERVERS=localhost:9092 \
 KAFKA_GROUP_ID=retail-orders-consumer-v1 \
@@ -18,4 +18,6 @@ KAFKA_GROUP_ID=retail-orders-consumer-v1 \
   -Dexec.args="20"
 ```
 
-Auto-commit est désactivé. Le code commit après un poll traité sans erreur. Si un record échoue, le processus s'arrête avant le commit du lot : les records valides précédemment traités dans ce même poll peuvent être rejoués. C'est un comportement at-least-once ; l'effet métier doit être idempotent. Le module avancé traite les commits par partition, retries et DLQ.
+Auto-commit est désactivé. Le code valide puis traite chaque record et commite la position `record.offset()+1` pour sa partition. Si le traitement échoue, l'offset du record fautif n'est pas committé. Des effets réussis avant l'échec peuvent être rejoués selon la progression commitée : le traitement métier doit être idempotent.
+
+**Limite :** `MockConsumer` ne teste pas un vrai rebalance de groupe ni un crash broker ; ces scénarios sont des tests d'intégration.
