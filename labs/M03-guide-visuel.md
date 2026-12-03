@@ -1,145 +1,160 @@
-# M03 — Producteurs Kafka avec Python
+# M03 — Producer Java natif : produire de façon fiable
 
-**Durée : 3 h 30** · **Client :** confluent-kafka-python
+**Durée cible : 3 h 30** · **API :** Apache Kafka Java Client 4.0.0 · **Niveau :** débutant/intermédiaire Kafka
 
-> Mission Retail : publier des événements de commande traçables, choisir une clé métier, comprendre les garanties de livraison et mesurer le débit sans confondre soumission locale et confirmation du broker.
+> Mission Retail : publier des événements de commande traçables, choisir une clé métier, comprendre les garanties de livraison et mesurer le débit.
 
-## Objectifs et critères de réussite
+## Résultats attendus
 
-À la fin du module, vous devez savoir configurer un producteur, choisir une clé métier, expliquer acks/idempotence/retries, traiter les callbacks et les files pleines, mesurer le débit et diagnostiquer un échec.
+Vous saurez :
+- utiliser `KafkaProducer<K,V>` et `ProducerRecord<K,V>` ;
+- expliquer la sérialisation, la partition, le buffer, le thread Sender et les callbacks ;
+- choisir une clé d'après un invariant d'ordre ;
+- justifier `acks`, l'idempotence, les retries, `delivery.timeout.ms` ;
+- traiter les erreurs et fermer proprement le producteur ;
+- produire une mesure reproductible (débit, latence si collectée, payload, configuration, environnement).
 
-**Acceptation :** le nombre soumis correspond au nombre de callbacks réussis, aucun message ne reste en attente après flush, la distribution par partition est conservée et un rapport de mesure reproductible est remis.
+**Acceptation :** le producteur compile, les tests unitaires passent, le broker confirme les enregistrements, la distribution des partitions est observée et un rapport de performance reproductible est remis.
 
-## 1. Préparer l'environnement
+## 1. Préparer le projet
 
-Depuis la racine du dépôt :
-
-~~~bash
-docker compose up -d --build
+Prérequis : JDK 21, Maven, Docker Compose. Vérifier :
+```bash
+java -version
+mvn -version
 docker compose ps
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic retail.orders --partitions 3 --replication-factor 1
-python -m pip install -r requirements.txt
-python -c "import confluent_kafka; print(confluent_kafka.version())"
-~~~
+```
 
-| Exécution Python | Bootstrap |
-|---|---|
-| Terminal de l'hôte | localhost:9092 |
-| Conteneur du réseau Compose | kafka:29092 |
-| Jupyter du Compose | kafka:29092 |
+Le broker de base écoute sur `localhost:9092` depuis l'hôte. Créer le topic :
+```bash
+docker exec kafka /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server kafka:29092 --create --if-not-exists \
+  --topic retail.orders --partitions 3 --replication-factor 1
+```
 
-PowerShell : `$env:KAFKA_BOOTSTRAP_SERVERS = "localhost:9092"`. Linux/macOS : `export KAFKA_BOOTSTRAP_SERVERS=localhost:9092`.
+**Important :** RF=1 est suffisant pour apprendre Producer API, mais ne teste pas la durabilité multi-réplicas. Les tests ISR se font dans M02.
 
-**Limite :** le Compose de base est mono-broker, RF=1. Il ne démontre ni réplication ni tolérance aux pannes. Pour ces expériences, utilisez le cluster trois nœuds du M02.
+## 2. Prédire avant de coder
 
-## 2. Prédire avant d'exécuter
+Dans le journal, répondre :
+1. Deux commandes qui ont la même clé iront-elles vers la même partition ?
+2. Deux clés distinctes iront-elles forcément dans des partitions distinctes ?
+3. `acks=all` sur RF=1 signifie-t-il trois copies ?
+4. Le callback de livraison prouve-t-il que le consommateur a traité la commande ?
+5. L'idempotence empêche-t-elle deux POST métier identiques de créer deux événements ?
 
-Consignez vos réponses dans le journal :
-1. Deux événements avec la même clé vont-ils dans la même partition ?
-2. Deux clés différentes vont-elles nécessairement dans deux partitions différentes ?
-3. acks=all sur RF=1 signifie-t-il trois copies ?
-4. Le callback signifie-t-il que le consommateur a traité la commande ?
-5. Le débit mesuré avec acks=0 est-il confirmé par le broker ?
+## 3. Lire le modèle d'exécution
 
-## 3. Lire le producteur
+```mermaid
+flowchart LR
+ A[Application Java] --> B[Serializer]
+ B --> C[Partitioner]
+ C --> D[RecordAccumulator]
+ D --> E[Sender thread]
+ E --> F[Leader Kafka]
+ F --> E
+ E --> G[Callback / Future]
+```
 
-Fichier : `src/producers/orders_producer.py`.
+`send()` est asynchrone : le client sérialise, choisit une partition et place l'enregistrement dans un accumulateur. Le thread Sender transmet les batches. Le callback informe du résultat de livraison selon les paramètres. Il ne représente pas un accusé du traitement métier en aval.
 
-Le producteur génère event_id, order_id, customer_id, amount, currency et event_time UTC. Configuration par défaut : acks=all, enable.idempotence=true, compression=lz4, linger.ms=20 et batch.size=32768.
+## 4. Implémenter l'événement
 
-- bootstrap.servers sert à découvrir le cluster.
-- client.id facilite l'identification et l'observabilité.
-- acks=all attend l'accusé des réplicas actuellement in-sync ; la garantie dépend de RF et min.insync.replicas.
-- enable.idempotence protège contre certains doublons dus aux retries du producteur Kafka ; ce n'est pas une unicité métier.
-- linger.ms ajoute un délai de regroupement ; batch.size est une cible par partition.
-- compression échange CPU et volume réseau/disque.
-- poll sert les callbacks ; flush attend les messages en attente jusqu'au timeout.
+Le modèle métier utilise `amount_minor` (centimes EUR) pour éviter les ambiguïtés d'arrondi monétaire. Chaque événement possède un `event_id` stable pour cette occurrence.
 
-Un callback de livraison n'est pas un accusé de traitement métier par le consommateur.
+Exemple de payload JSON :
+```json
+{
+  "event_id": "f6d1d2e1-...",
+  "event_type": "OrderCreated",
+  "order_id": "ORD-1001",
+  "customer_id": "CUST-0042",
+  "amount_minor": 8990,
+  "currency": "EUR",
+  "event_time": "2026-12-03T09:15:00Z",
+  "schema_version": 1
+}
+```
 
-## 4. Exécuter et observer
+Dans ce premier lab, Jackson encode l'objet en JSON. Avro et le registre seront étudiés en M05.
 
-~~~bash
-python src/producers/orders_producer.py
-~~~
+## 5. Configuration minimale
 
-Le script affiche un résumé JSON : demandé, soumis, callbacks réussis, erreurs, messages restant après flush, durée, débit et distribution par partition.
+Extrait de configuration du producteur :
+```java
+Properties props = new Properties();
+props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+props.put(ProducerConfig.CLIENT_ID_CONFIG, "retail-orders-producer");
+props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+props.put(ProducerConfig.ACKS_CONFIG, "all");
+props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+props.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, "lz4");
+props.put(ProducerConfig.LINGER_MS_CONFIG, 10);
+props.put(ProducerConfig.BATCH_SIZE_CONFIG, 32_768);
+```
 
-Inspecter le topic :
+La version 4.0 du client et ses valeurs par défaut doivent être vérifiées dans la documentation/API de la version utilisée ; le lab fixe explicitement les paramètres qui font partie de l'expérience. `acks=all` n'assure pas trois copies si le topic est RF=1.
 
-~~~bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic retail.orders
-~~~
+## 6. Envoyer avec clé et callback
 
-Dans Kafka UI (http://localhost:8080), ouvrez le cluster data2ai-local, puis retail.orders. Inspectez les clés, partitions et payloads. Les offsets sont variables : ne les comparez pas à une valeur fixe.
+Extrait central :
+```java
+ProducerRecord<String, String> record =
+    new ProducerRecord<>("retail.orders", orderId, json);
+producer.send(record, (metadata, exception) -> {
+    if (exception != null) {
+        deliveryFailures.increment();
+        logger.error("Delivery failed for orderId={}", orderId, exception);
+        return;
+    }
+    delivered.increment();
+    logger.info("Delivered topic={} partition={} offset={}",
+        metadata.topic(), metadata.partition(), metadata.offset());
+});
+```
 
-## 5. Clé métier et ordre
+Le callback ne doit pas effectuer de traitements lourds. Les exceptions de livraison doivent être comptabilisées et traitées selon la stratégie de l'application ; ne pas les ignorer.
 
-Le script utilise order_id par défaut : les événements d'une même commande sont dirigés vers la même partition, dans le cadre du partitionneur et du nombre de partitions considérés.
+À la fin, appeler `flush()` ou `close()` avec une durée de fermeture maîtrisée. La fermeture doit attendre les enregistrements en attente dans les limites configurées.
 
-~~~bash
-python src/producers/orders_producer.py --count 1000 --key-field customer_id
-~~~
+## 7. Expériences
 
-customer_id favorise l'ordre par client mais peut créer une partition chaude. Des clés différentes peuvent aboutir à la même partition. L'ordre est garanti dans une partition, pas globalement. Augmenter le nombre de partitions peut modifier le routage futur ; les anciens enregistrements ne sont pas redistribués.
+### A. Routage par clé
+Produire 100 événements avec `order_id` comme clé ; puis recommencer avec `customer_id`. Comparer la distribution et expliquer l'invariant d'ordre recherché.
 
-## 6. Garanties de livraison
+### B. Batching
+Comparer `linger.ms=0` et `linger.ms=10`, puis ajouter LZ4. Garder constant le volume, taille du payload et environnement. Faire au moins trois répétitions et noter la médiane.
 
-| acks | Comportement | Limite |
-|---|---|---|
-| 0 | N'attend pas d'accusé broker | Pas de confirmation broker |
-| 1 | Attend l'accusé du leader | Risque si leader tombe avant réplication |
-| all | Attend les ISR courants | Dépend de RF et min.insync.replicas |
+### C. Erreurs
+Arrêter Kafka avant l'envoi, puis le redémarrer. Relever l'erreur et le comportement des callbacks. Distinguer erreur de connexion, timeout de livraison, erreur de sérialisation et refus broker.
 
-Sur RF=1, acks=all ne crée aucune copie supplémentaire.
+## 8. Vérifier côté Kafka
 
-~~~bash
-python src/producers/orders_producer.py --acks 1 --no-idempotence --count 100
-python src/producers/orders_producer.py --acks 0 --no-idempotence --count 100
-~~~
+```bash
+docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka:29092 --topic retail.orders \
+  --from-beginning --property print.key=true
+```
 
-Le script interdit idempotence activée avec acks différent de all. Pour observer RF et min ISR, utilisez le cluster M02 : si l'ISR passe sous le seuil, les écritures acks=all peuvent être rejetées.
+Comparer le nombre produit au nombre livré et au nombre consommé. Ces compteurs peuvent différer en cas d'erreur, d'arrêt anticipé ou de messages antérieurs.
 
-## 7. Idempotence technique et métier
+## 9. Défi autonome
 
-L'idempotence Kafka évite certains doublons dus aux retries internes d'un producteur idempotent. Elle ne garantit pas qu'une commande métier ne soit jamais soumise deux fois par un utilisateur, un service amont ou deux exécutions indépendantes. L'unicité métier exige une clé d'idempotence et une déduplication/contrainte dans le système qui matérialise l'effet métier.
+Implémenter un mode `--key-mode order|customer`, ajouter un compteur par partition dans le callback, et produire un rapport comparatif. Proposer une stratégie métier pour éviter qu'un retry HTTP crée une commande double (clé d'idempotence métier ou contrainte transactionnelle), sans confondre cette stratégie avec l'idempotence Kafka du producer.
 
-La garantie du producteur ne rend pas atomique une opération SQL ou HTTP externe. L'atomicité entre Kafka et un système externe nécessite un mécanisme adapté.
+## 10. Livrables et preuves
 
-## 8. Atelier de mesure — 10 000 événements
+- Code Java, POM et configuration.
+- Sortie des tests unitaires.
+- Extrait de messages Kafka avec clés/partition/offset.
+- Rapport de benchmark (matériel, versions, nombre, payload, acks, compression, linger, répétitions).
+- Note de décision sur la clé et la sémantique de livraison.
 
-Exécuter séparément, dans le même environnement :
+## Auto-évaluation
 
-~~~bash
-python src/producers/orders_producer.py --count 10000 --linger-ms 0 --compression none
-python src/producers/orders_producer.py --count 10000 --linger-ms 20 --compression none
-python src/producers/orders_producer.py --count 10000 --linger-ms 20 --compression lz4
-python src/producers/orders_producer.py --count 10000 --linger-ms 20 --compression zstd
-~~~
-
-Documenter volume, taille du payload, partitions, acks, idempotence, compression, linger, batch, durée, débit, erreurs, CPU et mémoire si disponibles. Faire un échauffement puis au moins trois répétitions. Comparer médiane et dispersion ; modifier un paramètre à la fois.
-
-Le débit affiché est le nombre soumis divisé par le temps jusqu'à la fin de flush. Avec acks=0, ce n'est pas un débit confirmé par le broker.
-
-## 9. Dépannage
-
-| Symptôme | Diagnostic |
-|---|---|
-| Connection refused | Hôte : 9092 ; réseau Compose : 29092 ; vérifier docker compose ps |
-| Unknown topic | Vérifier le nom et kafka-topics.sh --list |
-| Callbacks absents | Vérifier poll et flush |
-| BufferError | File locale pleine : poll pour servir les callbacks |
-| flush non nul | Examiner broker, réseau, timeout et erreurs callback |
-| acks=all refusé | Vérifier ISR et min.insync.replicas dans M02 |
-
-Ne masquez pas les exceptions et ne supprimez pas silencieusement les messages en échec.
-
-## 10. Défi autonome
-
-Concevoir une configuration de production : clé métier, RF/min ISR/acks, idempotence, timeouts, retries, traitement des erreurs, métriques et alertes. Préciser les garanties réellement obtenues et celles qui restent à construire côté consommateur/base de données.
-
-## 11. Nettoyage et preuves
-
-Ne supprimez retail.orders qu'après les modules qui le réutilisent. Preuves attendues : describe du topic, résumé JSON, captures Kafka UI, tableau de mesure, réponses aux prédictions, diagnostic d'une erreur et fiche d'architecture.
-
-**Statut :** la validation locale couvre syntaxe et tests unitaires sans broker. Le test réel de livraison nécessite un broker actif dans l'environnement de formation.
+1. Que signifie un callback réussi ?
+2. Pourquoi `acks=all` ne signifie-t-il pas RF=3 ?
+3. Quelle est la différence entre `order_id` et `event_id` ?
+4. Pourquoi augmenter le nombre de partitions peut-il changer le routage des clés ?
+5. Pourquoi un benchmark doit-il garder le payload et l'environnement constants ?
