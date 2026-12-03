@@ -3,29 +3,13 @@
   "name": "OrderCreated",
   "namespace": "com.data2ai.retail",
   "fields": [
-    {
-      "name": "event_id",
-      "type": "string"
-    },
-    {
-      "name": "order_id",
-      "type": "string"
-    },
-    {
-      "name": "customer_id",
-      "type": "string"
-    },
-    {
-      "name": "amount",
-      "type": "double"
-    },
-    {
-      "name": "currency",
-      "type": "string"
-    },
-    {
-      "name": "event_time",
-      "type": "string"
-    }
+    {"name": "event_id", "type": "string"},
+    {"name": "event_type", "type": "string"},
+    {"name": "order_id", "type": "string"},
+    {"name": "customer_id", "type": "string"},
+    {"name": "amount_minor", "type": "long"},
+    {"name": "currency", "type": "string"},
+    {"name": "event_time", "type": "string"},
+    {"name": "schema_version", "type": "int"}
   ]
 }
