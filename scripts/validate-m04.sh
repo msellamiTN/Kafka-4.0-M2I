@@ -2,11 +2,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-for path in labs/M04-guide-visuel.md labs/M04-journal.md src/consumers/orders_consumer.py tests/test_m04_consumer.py; do
+for path in labs/M04-guide-visuel.md labs/M04-journal.md java/consumer-basic/pom.xml java/consumer-basic/src/main/java/com/data2ai/academy/consumer/OrdersConsumer.java; do
   test -s "$path" || { echo "MANQUANT: $path"; exit 1; }
 done
-python3 -m py_compile src/consumers/orders_consumer.py tests/test_m04_consumer.py
-python3 -m pytest -q tests/test_m04_consumer.py
+command -v mvn >/dev/null 2>&1 || { echo "Maven est requis pour M04"; exit 2; }
+(cd java/consumer-basic && mvn -B test)
 bash -n scripts/validate-m04.sh
-echo "VALIDATION STATIQUE M04 TERMINEE."
-echo "Les rebalances et rejeux nécessitent un test d'intégration avec Kafka."
+echo "M04 : tests unitaires Java exécutés."
+echo "Le rebalance et le rejeu nécessitent un test broker en intégration."
