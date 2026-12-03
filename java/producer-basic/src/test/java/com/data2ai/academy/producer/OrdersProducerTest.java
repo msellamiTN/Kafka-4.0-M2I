@@ -19,7 +19,7 @@ class OrdersProducerTest {
             var record = mock.history().get(0);
             assertEquals("retail.orders", record.topic());
             assertEquals("ORD-42", record.key());
-            assertTrue(record.value().contains("\"amountMinor\":2599"));
+            assertTrue(record.value().contains("\"amount_minor\":2599"));
             assertEquals(1, producer.deliveredCount());
             assertEquals(0, producer.failedCount());
         }
