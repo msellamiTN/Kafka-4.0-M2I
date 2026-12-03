@@ -20,11 +20,11 @@ M03 utilise `org.apache.kafka:kafka-clients:4.0.0` et `KafkaProducer`. M04 utili
 
 Un lab séparé montre `KafkaTemplate`, `@KafkaListener`, injection, error handlers, retry et DLT. La version est déterminée par la matrice officielle Spring Kafka / kafka-clients, pas par reprise d'un vieux POM.
 
-### D. Kafka Streams
+### F. Kafka Streams
 
 M06 utilise `kafka-streams:4.0.0`, `TopologyTestDriver`, fenêtres event-time et state stores.
 
-### E. Kafka Connect
+### G. Kafka Connect
 
 M07 commence par inventorier `/connector-plugins`. Un JDBC Sink n'est proposé que si son plugin exact est installé et testé. Un connecteur custom peut être développé en Java.
 
@@ -34,6 +34,7 @@ M07 commence par inventorier `/connector-plugins`. Un JDBC Sink n'est proposé q
 java/
   producer-basic/       # M03 API Producer native
   consumer-basic/       # M04 API Consumer native
+  schema-avro/          # M05 Apache Avro + Apicurio 3
   producer-spring/      # extension Spring
   consumer-spring/      # extension Spring
   serialization-avro/   # M05 Avro + Registry
