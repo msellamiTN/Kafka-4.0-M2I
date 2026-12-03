@@ -28,11 +28,11 @@ Le dépôt [formation--kafka-dotnet](https://github.com/msellamiTN/formation--ka
 | Broker | Apache Kafka 4.0.0, KRaft |
 | Langage | Java 21 |
 | Build | Maven / Maven Wrapper |
-| API principale | Apache Kafka Java Client 4.0.0 |
+| API principale | Apache Kafka Java Client (4.0.0 ; M05 utilise 3.9.0) |
 | Framework applicatif | Spring Boot / Spring Kafka dans des labs dédiés |
 | Tests | JUnit 5, MockProducer/MockConsumer, TopologyTestDriver, intégration dédiée |
 
-Kafka 4.0 exige au minimum Java 17 pour broker, Connect et outils ; les clients et Streams prennent en charge Java 11+. Le cours standardise sur JDK 21 pour simplifier la reproduction, sans présenter Java 21 comme une exigence Kafka. Voir [compatibilité Java Kafka 4.0](https://kafka.apache.org/40/operations/java-version/).
+Kafka 4.0 exige Java 17 minimum pour broker, Connect et outils ; clients et Streams prennent en charge Java 11+. Le cours standardise JDK 21. M05 utilise Kafka Client 3.9.0 pour s'aligner sur les SerDes Apicurio Registry 3.0.6 ; les clients Kafka 3.x sont compatibles avec le broker 4.0 selon la matrice Apache. Voir [compatibilité Java Kafka 4.0](https://kafka.apache.org/40/operations/java-version/).
 
 ## Parcours Learn
 
@@ -72,6 +72,7 @@ Durées provisoires à mesurer en cohorte pilote.
 
 - **Java natif (kafka-clients)** enseigne les APIs Producer et Consumer sans abstraction masquante.
 - **Spring Kafka** intervient ensuite pour KafkaTemplate, @KafkaListener, error handlers, retry et DLT.
+- **Avro + Apicurio Registry 3** est le chemin de sérialisation du M05.
 - **Kafka Streams** est développé en Java avec la bibliothèque officielle.
 - **Kafka Connect** est étudié comme runtime distinct, administré par REST ; un connecteur custom peut être développé en Java.
 - Python n'est pas requis pour les objectifs obligatoires de la piste principale.
