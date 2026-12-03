@@ -36,25 +36,21 @@ props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 100);
 
 `auto.offset.reset` intervient seulement si aucun offset committé valide n'existe ou si l'offset n'est plus disponible. `earliest` ne force pas à relire un groupe qui a déjà une position committée valide.
 
-## 3. Boucle poll / traitement / commit
+## 3. Boucle poll / traitement / commit par record
 
 ```java
-try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(props)) {
-    consumer.subscribe(List.of("retail.orders"));
-    while (running) {
-        ConsumerRecords<String, String> records =
-            consumer.poll(Duration.ofMillis(500));
-        for (ConsumerRecord<String, String> record : records) {
-            validateAndProcess(record.value()); // exception = pas de commit de ce lot
-        }
-        if (!records.isEmpty()) {
-            consumer.commitSync();
-        }
-    }
+ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(500));
+for (ConsumerRecord<String, String> record : records) {
+    JsonNode event = validate(record.value());
+    process(event); // si une exception est levée, pas de commit de cet offset
+    TopicPartition partition = new TopicPartition(record.topic(), record.partition());
+    consumer.commitSync(Map.of(partition, new OffsetAndMetadata(record.offset() + 1)));
 }
 ```
 
-Cet extrait est une base didactique ; le traitement par lot exige un choix réfléchi si un enregistrement échoue au milieu du lot. Ne pas committer après un échec partiel. Pour une démonstration par message, committer explicitement l'offset suivant de la partition uniquement après le succès du message. Une application réelle doit concevoir retry borné, pause/resume et DLQ/quarantaine.
+Le commit porte sur la position suivante à lire, donc `record.offset()+1`. En committant chaque record après succès, un échec dans une partition ne force pas à valider les records suivants. Un record traité dans une autre partition peut avoir déjà été committé : l'application doit rester idempotente face aux rejeux.
+
+Dans une application de production, les politiques de retry borné, pause/resume, DLQ et transactions externes doivent être conçues explicitement.
 
 ## 4. Deux membres, même groupe
 
@@ -78,9 +74,7 @@ Créer un deuxième `group.id`. Ce groupe possède ses propres offsets et peut r
 
 ## 7. Rebalance et polling
 
-Un membre doit continuer à appeler `poll()`. Un traitement bloquant qui dépasse `max.poll.interval.ms` peut entraîner la perte de l'appartenance au groupe et le déplacement des partitions. Le réglage du timeout ne remplace pas le diagnostic de la durée de traitement.
-
-Utiliser `ConsumerRebalanceListener` pour observer révocation/assignation et effectuer les sauvegardes/commits nécessaires avant la perte d'une partition.
+Un membre doit continuer à appeler `poll()`. Un traitement bloquant qui dépasse `max.poll.interval.ms` peut entraîner la perte de l'appartenance au groupe et le déplacement des partitions. Utiliser `ConsumerRebalanceListener` pour observer révocation/assignation et effectuer les sauvegardes nécessaires avant la perte d'une partition.
 
 ## 8. Atelier de rejeu
 
@@ -92,7 +86,7 @@ Utiliser `ConsumerRebalanceListener` pour observer révocation/assignation et ef
 
 Ne pas promettre un doublon à chaque interruption : il dépend du moment exact et de l'état du commit.
 
-## 9. Sémantique de livraison
+## 9. Sémantique de traitement
 
 | Ordre | Risque |
 |---|---|
@@ -109,6 +103,7 @@ Pour un système externe, choisir une stratégie dédiée : clé idempotente, co
 ## Livrables
 
 - Code Java et POM.
+- Tests JUnit et `MockConsumer`.
 - Log de l'assignation de partitions.
 - Sortie de `kafka-consumer-groups --describe`.
 - Preuve du rejeu.
