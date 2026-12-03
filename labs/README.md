@@ -15,6 +15,10 @@ Suivre M00 à M09 dans l'ordre. Le parcours apprenant doit être réalisable san
 | M08 | Fiabilité, performances et dépannage | 3 h | [Guide visuel](M08-guide-visuel.md) |
 | M09 | Projet Retail | 5 h | [Capstone](M09-guide-visuel.md) |
 
+## Référentiel de qualité
+
+Le [standard de qualité pédagogique](../docs/standard-qualite-pedagogique.md) définit les critères obligatoires de chaque module. La [matrice d’alignement](../docs/matrice-alignement-support-parcours.md) relie les slides du support source, les leçons, les laboratoires et les évaluations. Consulter également l’[audit du support Kafka 4.0](../docs/audit-support-apache-kafka-4.md) pour les différences de stack et les points techniques à approfondir.
+
 ## Standard de progression autonome
 
 Chaque étape pratique doit préciser :
