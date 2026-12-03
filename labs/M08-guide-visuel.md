@@ -1,37 +1,52 @@
-# M08 — Fiabilité, performances et dépannage
+# M08 — Qualité logicielle, observabilité et fiabilité
 
-> Méthode : cadrer → mesurer → hypothèses → isoler une variable → tester → comparer → remédier → vérifier.
+**Durée cible : 4 h** · **Stack :** Java, JUnit, Kafka, outils de métriques retenus.
 
-![Acks](../assets/diagrams/producer-acks.svg)
+## Objectifs
 
-## 1. Baseline
-Collectez débit entrée/sortie, lag par partition, erreurs/retries, latence, CPU/mémoire/disque/réseau, nombre de partitions/membres et ISR. Un lag total instantané ne suffit pas : regardez sa tendance et sa distribution.
+Élaborer une pyramide de tests, mesurer un flux, diagnostiquer le lag et les erreurs, traiter les signaux du broker et construire un runbook.
 
-## 2. Arbre de diagnostic du lag
+## Pyramide
+
+```mermaid
+flowchart TB
+ U[Unit tests: JUnit, MockProducer, MockConsumer]
+ I[Topology tests: TopologyTestDriver]
+ C[Integration: Kafka/Testcontainers]
+ E[E2E: pipeline sur VM cible]
+ U --> I --> C --> E
+```
+
+Les mocks valident le comportement de code en isolation ; ils ne prouvent pas le comportement du broker. TopologyTestDriver valide la topologie Kafka Streams sans broker réel. Les tests d'intégration doivent exécuter les dépendances réelles compatibles avec Kafka 4.0.
+
+## Signaux de référence
+
+- Throughput entrant/sortant.
+- Latence producer et consumer.
+- Errors, retries, timeouts et taux de désérialisation.
+- Consumer lag par partition et sa tendance.
+- Rebalances et partitions non assignées.
+- ISR, partitions sous-répliquées, état du quorum.
+- CPU, mémoire, GC, disque et réseau.
+- État des tasks Kafka Connect.
+
+## Arbre de diagnostic du lag
+
 1. Toutes les partitions ou une seule ?
-2. Débit producteur a-t-il augmenté ?
-3. Consommateur vivant/stable ?
+2. Hausse du débit entrant ?
+3. Consumer vivant/stable ?
 4. Traitement métier lent ou bloqué ?
 5. Rebalances fréquents ?
-6. Partition chaude, clé déséquilibrée ou système aval limité ?
-7. Erreurs de désérialisation/retries ?
+6. Clé déséquilibrée ou partition chaude ?
+7. Système aval limité ?
+8. Erreurs de désérialisation/retries ?
 
-N'ajoutez pas de consommateurs avant de vérifier le nombre de partitions et la capacité aval.
+Ne pas ajouter des consumers avant de comparer leur nombre au nombre de partitions et de vérifier la capacité du système aval.
 
-## 3. Fiabilité
-Comparez acks=1 et acks=all sur M02, pas uniquement mono-broker. Idempotence protège contre certains doublons de retry producteur, pas contre deux soumissions métier. Durabilité dépend de RF et min ISR. L'ordre est par partition ; ajouter des partitions peut changer le routage par clé.
+## Atelier panne
 
-## 4. Exactly-once
-Les transactions Kafka peuvent inclure écritures Kafka et offsets selon le mode/configuration. Elles ne rendent pas automatiquement transactionnelle une base SQL, API REST ou système de paiement externe.
+Sur cluster M02, arrêter un broker à la fois, observer leader/ISR, puis comparer la capacité à écrire selon acks et min.insync.replicas. Ne pas utiliser le Compose mono-broker pour conclure sur la réplication.
 
-## 5. Laboratoire de panne
-Sur M02, arrêtez un broker, observez leader/ISR et testez acks/min ISR. Ne coupez pas deux nœuds combinés broker/controller dans cette expérience initiale : le quorum de contrôleurs peut être perdu.
+## Livrables
 
-## 6. Défi
-Lag croissant depuis 15 minutes ; partition 2 huit fois plus chargée. Formulez trois hypothèses, mesures discriminantes et remédiation sans perdre l'ordre par commande.
-
-## Runbook
-Impact, début, symptômes, métriques, hypothèses, commandes d'observation, action immédiate, cause racine, prévention, preuve de rétablissement, risque résiduel.
-
-## Preuves
-Baseline, lag par partition, logs, arbre de diagnostic, test avant/après et runbook.
+Rapport de tests unitaires/intégration, baseline, métriques, diagnostic, runbook, hypothèses et risques résiduels.
