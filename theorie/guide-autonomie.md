@@ -1,37 +1,53 @@
-# Guide de l'apprenant — parcours autonome Kafka 4.0
+# Guide de l'apprenant — Kafka 4.0 Java-first
 
 ## Finalité
-Ce cours transforme les fondamentaux Kafka en compétences vérifiables. Il s'adresse aux développeurs, ingénieurs data et architectes connaissant les bases Linux et Python. Environnement : Ubuntu, Docker Engine, Docker Compose, Python et JupyterLab.
+
+Construire les compétences d'ingénierie du streaming événementiel avec Java 21, Maven et Apache Kafka 4.0. La progression va des APIs natives aux abstractions applicatives, puis au traitement de flux et à l'intégration.
+
+## Prérequis
+
+- Java : classes, objets, exceptions, collections, generics et bases des streams Java.
+- Maven : dépendances, lifecycle et tests.
+- Ligne de commande Linux et Git.
+- Bases réseau TCP/IP, JSON et architecture distribuée.
+- Docker pour démarrer les environnements de TP.
 
 ## Résultats d'apprentissage
-À la fin, vous saurez expliquer l'architecture Kafka 4.0/KRaft, concevoir topics/partitions/keys, développer producers et consumers Python, gérer offsets et consumer groups, appliquer des contrats Avro, distinguer Connect et Streams, raisonner sur la livraison et diagnostiquer un pipeline.
 
-## Parcours indicatif — 30 h 30
+Concevoir topics et clés, produire et consommer avec Java, maîtriser groupes/offsets, gérer contrats Avro, construire une topologie Streams, opérer Connect, tester du code et diagnostiquer un pipeline.
+
+## Parcours indicatif — environ 33 h
+
 | Phase | Travail | Durée |
 |---|---|---:|
-| M00 | Préparer l'environnement et vérifier les versions | 1 h 30 |
-| T01–T03 + M01–M02 | Event streaming, architecture, topics et KRaft | 5 h |
-| T04 + M03–M04 | Producers, consumers, offsets et groupes | 6 h |
-| T05 + M05 | Contrats, Avro et Schema Registry | 3 h |
-| T06 + M06–M07 | Kafka Streams et Connect | 7 h |
-| T07 + M08 | Sécurité, observabilité et dépannage | 3 h |
-| M09 | Projet intégrateur et évaluation | 5 h |
+| M00 | JDK, Maven, Docker et accès Kafka | 1 h 30 |
+| M01–M02 | Architecture, KRaft, topics, partitions, réplication | 6 h |
+| M03–M04 | Producer et Consumer Java natifs | 7 h |
+| M05 | Avro et Schema Registry | 3 h |
+| M06 | Kafka Streams Java | 4 h |
+| M07 | Kafka Connect | 3 h |
+| M08 | Tests, fiabilité et observabilité | 3 h 30 |
+| M09 | Capstone et soutenance | 5 h |
 
-## Méthode d'étude Learn → Observe → Predict → Practice → Validate
-1. Lire les objectifs et le cours (20–35 min).
-2. Étudier le diagramme et le redessiner de mémoire (10 min).
-3. Répondre aux questions avant d'exécuter (5–10 min).
-4. Réaliser le laboratoire correspondant (30–90 min).
-5. Exécuter les validations et conserver les preuves (10–20 min).
-6. Consigner les erreurs, hypothèses et apprentissages (5 min).
+Durées provisoires, à mesurer lors d'une cohorte pilote.
 
-Ne passez pas à la suite si vous ne pouvez pas expliquer la figure centrale. Modifiez une variable à la fois et prédisez l'effet avant de relancer l'expérience.
+## Progression
 
-## Évaluation
-Quiz de concepts : 20 %. Laboratoires : 40 %. Projet intégrateur : 40 %. Seuil recommandé : 70 %, avec reprise obligatoire des notions de partitionnement, réplication, garanties de livraison et limites mono-broker.
+1. Learn : lire les objectifs et le modèle.
+2. Observe : tracer le flux sur un diagramme.
+3. Predict : noter le résultat attendu avant la commande.
+4. Practice : implémenter une étape.
+5. Validate : exécuter assertions et tests.
+6. Reflect : expliquer résultat, limites et compromis.
 
-## Projet Retail Real-Time Intelligence
-Construire un pipeline Orders / Payments / Inventory : production d'événements, validation de schémas, consommation en groupe, enrichissement, intégration externe, rejeu, gestion des doublons et runbook. Livrables : diagramme, code/configurations, preuves d'exécution, analyse de risques et démonstration.
+## Java natif puis Spring
 
-## Limites du laboratoire
-Le Compose mono-broker facilite le démarrage mais ne démontre ni réplication, ni haute disponibilité, ni basculement. Un laboratoire multi-brokers distinct est nécessaire. Kafka Streams est une bibliothèque Java ; le traitement Python consume-transform-produce est un exercice de client Kafka, pas Kafka Streams. Ne versionnez jamais de secrets réels.
+Le Producer/Consumer natif montre KafkaProducer, ProducerRecord, KafkaConsumer, ConsumerRecords et AdminClient. Une séquence ultérieure compare ces APIs avec Spring Kafka (KafkaTemplate, @KafkaListener) sans masquer la configuration du client sous-jacent.
+
+## Evaluation
+
+Quiz 20 %, labs 40 %, capstone 40 %. Une démonstration n'est validée que si elle est reproductible et accompagnée de preuves.
+
+## Limites
+
+Le Compose de base est mono-broker : il ne prouve ni réplication, ni HA. L'idempotence n'est pas déduplication métier. Une transaction Kafka n'englobe pas automatiquement une base SQL. Registry et Connect sont testés sur les versions exactes retenues.
