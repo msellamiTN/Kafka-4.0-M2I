@@ -1,47 +1,62 @@
-# M06 — Traitement de flux et Kafka Streams
+# M06 — Kafka Streams en Java : topologies, état et fenêtres
 
-![Topologie](../assets/diagrams/streams-topology.svg)
-
-## Deux parcours distincts
-- Kafka Streams : bibliothèque Java officielle.
-- Python consume-transform-produce : application Python de traitement, pas Kafka Streams.
+**Durée cible : 4 h** · **Dépendance :** `org.apache.kafka:kafka-streams:4.0.0`
 
 ## Objectifs
-Distinguer stateless/stateful, KStream/KTable, event time/processing time, fenêtres, state stores, changelog et garanties.
 
-## 1. Préparer
-Java 21 et Maven requis :
-```bash
-java -version
-mvn -version
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic retail.customer-sales-5m --partitions 3 --replication-factor 1
-cd streams-java
-mvn package
-KAFKA_BOOTSTRAP_SERVERS=localhost:9092 mvn exec:java -Dexec.mainClass=com.data2ai.academy.OrdersAggregation
+Construire une topologie Java, distinguer KStream/KTable, opérations stateless/stateful, event time/processing time, fenêtres, grace period, repartitionnement, state stores et garanties de traitement.
+
+## Environnement
+
+JDK 21, Maven, broker Kafka 4.0.0. Créer le topic `retail.orders` et produire des événements conformes au catalogue. Le topic de sortie du lab est `retail.customer-sales-5m`.
+
+## Architecture logique
+
+```mermaid
+flowchart LR
+ I[retail.orders] --> S[Source KStream]
+ S --> V[Validation]
+ V --> K[Re-key by customer_id]
+ K --> W[Windowed aggregate 5m]
+ W --> ST[State Store]
+ W --> O[retail.customer-sales-5m]
 ```
-Le projet dépend de `org.apache.kafka:kafka-streams:4.0.0`. L'application utilise `event_time` ISO-8601 comme event time et agrège les montants en centimes. Le parseur de démonstration est volontairement minimal ; un système réel doit utiliser un parseur JSON complet et valider le contrat.
 
-## 2. Mission
-La topologie lit `retail.orders`, extrait `customer_id` et `amount`, agrège par client sur fenêtre tumbling de cinq minutes avec une période de grâce d'une minute, puis publie `retail.customer-sales-5m`. Comparez le résultat à un calcul indépendant. Les enregistrements de sortie sont des mises à jour d'agrégat, pas nécessairement un seul résultat final par fenêtre.
+## Concepts
 
-## 3. Modèle temporel
-- Processing time : horloge du processus.
-- Event time : timestamp porté par l'événement et extrait par l'application.
-- Ingestion time : moment où Kafka reçoit l'enregistrement.
-Un événement tardif peut arriver après la fenêtre logique ; son traitement dépend du grace period et de la politique de late records.
+- KStream : chaque record représente un événement.
+- KTable : représentation d'un état matérialisé par clé.
+- Stateless : filter/map/mapValues.
+- Stateful : aggregate/count/join.
+- Event time : temps métier porté par l'événement.
+- Processing time : horloge de l'application.
+- Grace period : délai accepté pour les événements tardifs dans une fenêtre.
+- Changelog : topic Kafka utilisé pour reconstruire l'état local.
 
-## 4. Défi
-Injectez un événement ancien avant/après grace period. Expliquez le résultat, la clé d'agrégation et le traitement d'un event_id dupliqué.
+## Mission
 
-## 5. Exactly-once
-Kafka Streams propose des modes exactly-once configurables ; la portée dépend de la configuration et couvre les opérations Kafka concernées. Une écriture HTTP/SQL externe n'est pas automatiquement atomique avec offsets et state stores.
+Lire `OrderCreated`, convertir le montant en centimes, agréger par client dans des fenêtres tumbling de cinq minutes et publier les mises à jour dans le topic de sortie. La clé d'origine peut être `order_id` ; l'agrégation par `customer_id` impose un changement de clé et donc un repartitionnement.
 
-## Dépannage
-- ClassNotFound : Java/Maven/dépendances.
-- Désérialisation : type/format réel.
-- Pas de sortie : source vide, clé, fenêtre ou timestamp.
-- Facteur de réplication : topics internes compatibles avec broker unique.
-- État perdu : application.id, state.dir, changelog et volumes.
+## Implémentation pédagogique
 
-## Preuves
-Topologie, code Java, build, événements d'entrée/sortie, politique event-time/grace et limites de garantie.
+Le code exécutable se trouve sous `streams-java/`. Le parser doit être aligné sur le contrat et le timestamp extractor sur le champ `event_time`. Le squelette regex n'est pas un parseur JSON robuste ; la version finale doit utiliser Jackson et être couverte par tests.
+
+## TopologyTestDriver
+
+Écrire des tests déterministes qui :
+1. injectent plusieurs commandes d'un même client ;
+2. vérifient la somme en centimes ;
+3. injectent deux clients différents ;
+4. vérifient les fenêtres distinctes ;
+5. testent un événement tardif avant/après grace period ;
+6. testent un payload invalide.
+
+Comparer les sorties à un oracle Java indépendant, pas à la même fonction de calcul que la topologie.
+
+## Exactly-once
+
+Kafka Streams propose une garantie exactly-once configurable pour les opérations Kafka intégrées à son modèle transactionnel. Une requête HTTP ou une écriture SQL exécutée dans une fonction de traitement n'est pas automatiquement atomique avec offsets et state stores.
+
+## Livrables
+
+Topologie, tests, jeu de données déterministe, calcul oracle, configuration Streams, état local, sorties et analyse des événements tardifs.
