@@ -71,9 +71,11 @@ public final class OrdersProducer implements AutoCloseable {
         String bootstrap = System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092");
         String topic = System.getenv().getOrDefault("KAFKA_TOPIC", "retail.orders");
         int count = args.length > 0 ? Integer.parseInt(args[0]) : 10;
+        if (count < 1) throw new IllegalArgumentException("count must be >= 1");
         try (OrdersProducer orders = new OrdersProducer(defaultProperties(bootstrap, "retail-orders-producer"), topic)) {
             for (int i = 1; i <= count; i++) {
-                orders.send(OrderCreated.create("ORD-" + i, "CUST-" + String.format("%04d", i % 25), 1000L + i * 25L, "EUR"));
+                orders.send(OrderCreated.create("ORD-" + i, "CUST-" + String.format("%04d", i % 25),
+                    1000L + i * 25L, "EUR"));
             }
             orders.flush(Duration.ofSeconds(30));
             System.out.printf("SUMMARY delivered=%d failed=%d%n", orders.deliveredCount(), orders.failedCount());
