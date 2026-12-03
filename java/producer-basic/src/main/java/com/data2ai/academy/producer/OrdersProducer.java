@@ -1,6 +1,8 @@
 package com.data2ai.academy.producer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.Duration;
 import java.util.Properties;
@@ -13,7 +15,10 @@ import org.apache.kafka.common.serialization.StringSerializer;
 
 public final class OrdersProducer implements AutoCloseable {
     private final Producer<String, String> producer;
-    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private final ObjectMapper mapper = new ObjectMapper()
+        .registerModule(new JavaTimeModule())
+        .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private final String topic;
     private final LongAdder delivered = new LongAdder();
     private final LongAdder failed = new LongAdder();
