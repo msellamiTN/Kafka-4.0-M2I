@@ -28,9 +28,11 @@ Les commandes forment un flux ; le total cumulé des ventes par client peut êtr
 
 Les événements ont des timestamps. Les traitements temporels peuvent utiliser le temps d'événement, le temps de traitement ou le temps d'ingestion selon le besoin. Les fenêtres regroupent les événements par période ; les retards et désordres d'arrivée exigent une politique de grace et de gestion de l'avancement temporel.
 
-## 5. Ne pas confondre Kafka Streams et Python
+## 5. Kafka Streams est Java
 
-Kafka Streams est une bibliothèque Java officielle. Un pipeline Python construit avec confluent-kafka peut consommer, transformer et republier des événements, mais ce n'est pas Kafka Streams. Le cours distingue le TP Kafka Streams en Java et l'extension Python consume-transform-produce.
+Kafka Streams est une bibliothèque Java officielle. Un programme qui consomme, transforme et republie avec Kafka Producer/Consumer reste une application de traitement custom ; il ne devient pas Kafka Streams.
+
+Le cours principal utilise Kafka Streams Java dans M06. Les autres langages ne font pas partie des objectifs obligatoires.
 
 ## 6. Architecture intégrée
 
@@ -47,7 +49,7 @@ Connect est un framework d'intégration source/sink. Streams est une bibliothèq
 1. Différence entre source connector et sink connector ?
 2. Quel rôle jouent les tasks ?
 3. Différence conceptuelle entre KStream et KTable ?
-4. Pourquoi un programme Python consume-transform-produce n'est-il pas Kafka Streams ?
+4. Pourquoi un programme utilisant directement KafkaProducer/Consumer n'est-il pas Kafka Streams ?
 
 ## Pour approfondir
 
@@ -55,15 +57,3 @@ Connect est un framework d'intégration source/sink. Streams est une bibliothèq
 - [Kafka 4.0 — Kafka Connect](https://kafka.apache.org/40/documentation/#connect)
 - [Confluent — Kafka Streams concepts](https://docs.confluent.io/platform/current/streams/concepts.html)
 - [Confluent — Kafka Connect](https://docs.confluent.io/platform/current/connect/index.html)
-
-## Approfondissement — Connect vs Streams
-
-![Kafka Connect](../assets/diagrams/connect-architecture.svg)
-
-Connect : Source importe vers Kafka ; Sink exporte depuis Kafka. Les workers hébergent les connecteurs et les tasks exécutent le transfert. Inspectez l'état connector/task, logs, converters, credentials et système cible en cas d'échec.
-
-![Kafka Streams](../assets/diagrams/streams-topology.svg)
-
-Streams est une bibliothèque Java. Une topology assemble sources, processeurs et sinks ; KStream modélise un flux d'événements, KTable un état évolutif par clé. Les opérations stateful s'appuient sur state stores et changelog topics. Distinguez event-time, processing-time, fenêtres et événements tardifs.
-
-Le pipeline Python consume-transform-produce du cours est un exercice client, pas Kafka Streams.
