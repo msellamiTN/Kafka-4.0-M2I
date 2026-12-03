@@ -1,49 +1,46 @@
-# M07 — Intégration avec Kafka Connect
+# M07 — Kafka Connect : runtime, plugins et intégration
 
-![Architecture Connect](../assets/diagrams/connect-architecture.svg)
+## Objectifs
 
-## Mission
-Connecter une source ou cible par configuration, observer worker, connector, task, converter, SMT, offsets et erreurs.
+Distinguer worker, connector, task, converter, SMT, DLQ, offsets et API REST ; inventorier les plugins réellement installés ; déployer et diagnostiquer une intégration.
 
 ## 1. Démarrer et inventorier
+
 ```bash
 docker compose --profile integration up -d
 docker compose ps
-curl -sS http://localhost:8083/ | python -m json.tool
 curl -sS http://localhost:8083/connector-plugins | python -m json.tool
 ```
-La présence du worker ne garantit pas un plugin source/sink donné. Choisissez uniquement un plugin retourné par `/connector-plugins`. Vérifiez documentation, version, paramètres, dépendances et licence.
 
-## 2. Concepts
-- Worker : héberge les connecteurs.
-- Connector : logique d'intégration.
-- Task : unité de travail parallélisable.
-- Converter : sérialisation/désérialisation clés/valeurs.
-- SMT : transformation légère.
-- Topics internes config/offset/status : coordination et reprise du mode distributed.
+La présence du worker ne garantit pas un plugin source/sink donné. Seul l'inventaire réel de cette image permet de choisir un TP. Un connecteur JDBC ne doit pas être annoncé si le plugin JDBC n'est pas présent.
 
-## 3. Cycle REST
+## 2. Modèle mental
+
+- Worker : processus JVM qui exécute Connect.
+- Connector : configure et découpe le travail.
+- Task : unité de traitement assignée à un worker.
+- Converter : transforme bytes ↔ données structurées.
+- SMT : transformation légère record par record.
+- Config/offset/status topics : persistance de l'état du cluster distributed.
+
+## 3. API REST
+
 ```bash
+curl -sS http://localhost:8083/ | python -m json.tool
 curl -sS http://localhost:8083/connectors | python -m json.tool
-curl -i http://localhost:8083/connectors/<nom>/status
-``
-Créer via POST /connectors avec JSON `name` et `config`. Après chaque changement, vérifier status et logs. Ne commitez aucun secret en clair.
+curl -sS http://localhost:8083/connector-plugins | python -m json.tool
+```
 
-## 4. Modes
-Standalone : état local au processus. Distributed : configuration, offsets et statuts dans Kafka, tâches réparties entre workers. Un seul worker distributed n'est pas une architecture HA.
+Créer via POST /connectors avec un JSON `name` et `config`. Après chaque déploiement, vérifier `status` et logs. Ne jamais versionner un mot de passe réel en clair.
+
+## 4. Extensions Java
+
+Un connecteur custom implémente les interfaces Connect appropriées, fournit un découpage en tâches, une politique de configuration et des offsets source. Le JAR est installé dans `plugin.path` de tous les workers concernés, puis le runtime est redémarré.
 
 ## 5. Défi
-Concevez source→Kafka→sink. Livrez plugins réellement disponibles, converters, reprise, offsets, erreurs et risque de doublons. Si aucun plugin adapté n'est présent, livrez un rapport de prérequis, pas une fausse preuve d'exécution.
 
-## Dépannage
-| Symptôme | Vérification |
-|---|---|
-| API indisponible | Worker et port 8083 |
-| Plugin absent | Image/version/répertoire plugins |
-| Connector FAILED | status, logs, config, dépendances |
-| Valeur illisible | Converter/format |
-| Doublons | source/sink, offsets, idempotence |
-| Worker ne démarre pas | bootstrap/topics internes/RF |
+Concevoir source → Kafka → sink. Produire un inventaire de plugins, configuration expurgée, status, stratégie de reprise et traitement des doublons. En absence du plugin cible, rendre un rapport de prérequis plutôt que simuler une preuve.
 
-## Preuves
-Inventaire plugins, status d'un connecteur exécuté, config expurgée, logs, note reprise/doublons.
+## Livrables
+
+Inventaire REST, config versionnée sans secrets, état connector/task, logs, décision converter, analyse des offsets et reprise.
