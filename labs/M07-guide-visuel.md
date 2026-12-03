@@ -9,7 +9,7 @@ Distinguer worker, connector, task, converter, SMT, DLQ, offsets et API REST ; i
 ```bash
 docker compose --profile integration up -d
 docker compose ps
-curl -sS http://localhost:8083/connector-plugins | python -m json.tool
+curl -sS http://localhost:8083/connector-plugins | jq .
 ```
 
 La présence du worker ne garantit pas un plugin source/sink donné. Seul l'inventaire réel de cette image permet de choisir un TP. Un connecteur JDBC ne doit pas être annoncé si le plugin JDBC n'est pas présent.
@@ -26,9 +26,9 @@ La présence du worker ne garantit pas un plugin source/sink donné. Seul l'inve
 ## 3. API REST
 
 ```bash
-curl -sS http://localhost:8083/ | python -m json.tool
-curl -sS http://localhost:8083/connectors | python -m json.tool
-curl -sS http://localhost:8083/connector-plugins | python -m json.tool
+curl -sS http://localhost:8083/ | jq .
+curl -sS http://localhost:8083/connectors | jq .
+curl -sS http://localhost:8083/connector-plugins | jq .
 ```
 
 Créer via POST /connectors avec un JSON `name` et `config`. Après chaque déploiement, vérifier `status` et logs. Ne jamais versionner un mot de passe réel en clair.
