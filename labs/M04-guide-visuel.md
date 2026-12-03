@@ -1,207 +1,115 @@
-# M04 — Consommateurs Kafka, groupes et offsets
+# M04 — Consumer Java natif : groupes, offsets et reprise
 
-**Durée : 3 h 30** · **Client :** confluent-kafka-python
+**Durée cible : 3 h 30** · **API :** Apache Kafka Java Client 4.0.0
 
-> Mission Retail : consommer les commandes sans perdre la maîtrise de la progression, comprendre la répartition des partitions et rendre les effets métier résistants aux rejeux.
+> Mission Retail : lire les commandes avec un groupe de traitement, maîtriser l'offset de reprise et éviter les pertes silencieuses en cas d'échec métier.
 
-![Cycle consumer](../assets/diagrams/delivery-semantics.svg)
+## Résultats attendus
 
-## Objectifs et critères de réussite
+Vous saurez :
+- utiliser `KafkaConsumer`, `subscribe`, `poll` et fermer proprement le consumer ;
+- expliquer assignation, groupes, rebalances et `max.poll.interval.ms` ;
+- différencier position locale, offset committé et lag ;
+- mettre en œuvre un commit manuel après traitement réussi ;
+- démontrer un rejeu après crash avant commit ;
+- proposer une stratégie d'idempotence pour un effet métier externe.
 
-Vous devez savoir :
-- expliquer topic, partition, consumer group, membre, assignment, offset et lag ;
-- lancer plusieurs membres dans un même groupe et comparer deux groupes ;
-- expliquer les rebalances et le rôle de `max.poll.interval.ms` ;
-- choisir quand committer un offset ;
-- démontrer le rejeu après interruption avant commit ;
-- distinguer livraison Kafka et effet métier idempotent.
+**Acceptation :** deux membres partagent les partitions, deux groupes lisent indépendamment, un scénario de rejeu est observé, et le plan de gestion d'erreur est documenté.
 
-**Acceptation :** vous produisez les preuves d'affectation, expliquez l'état des offsets, provoquez un rejeu contrôlé et proposez une stratégie de déduplication métier.
+## 1. Préparer les données
 
-## 1. Préparer le topic et produire des événements
+Démarrer Kafka et créer le topic `retail.orders` avec trois partitions (RF=1 sur Compose simple). Produire quelques événements depuis M03.
 
-Depuis la racine du dépôt :
+## 2. Configuration Consumer
 
-~~~bash
-docker compose up -d
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic retail.orders --partitions 3 --replication-factor 1
-python src/producers/orders_producer.py --count 30
-~~~
+```java
+Properties props = new Properties();
+props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+props.put(ConsumerConfig.GROUP_ID_CONFIG, "retail-orders-processor-v1");
+props.put(ConsumerConfig.CLIENT_ID_CONFIG, "orders-consumer-1");
+props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 100);
+```
 
-Le broker de base est mono-nœud, RF=1. Cela n'empêche pas d'étudier les groupes, offsets et rebalances, mais ne prouve pas la haute disponibilité.
+`auto.offset.reset` intervient seulement si aucun offset committé valide n'existe ou si l'offset n'est plus disponible. `earliest` ne force pas à relire un groupe qui a déjà une position committée valide.
 
-Bootstrap :
-- Python sur l'hôte : `localhost:9092`
-- Python dans le réseau Compose : `kafka:29092`
+## 3. Boucle poll / traitement / commit
 
-## 2. Lire le consommateur
-
-Fichier : `src/consumers/orders_consumer.py`.
-
-Configuration importante :
-
-~~~python
-{
-    "group.id": "retail-orders-analytics-v1",
-    "auto.offset.reset": "earliest",
-    "enable.auto.commit": False,
-    "enable.auto.offset.store": False,
+```java
+try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(props)) {
+    consumer.subscribe(List.of("retail.orders"));
+    while (running) {
+        ConsumerRecords<String, String> records =
+            consumer.poll(Duration.ofMillis(500));
+        for (ConsumerRecord<String, String> record : records) {
+            validateAndProcess(record.value()); // exception = pas de commit de ce lot
+        }
+        if (!records.isEmpty()) {
+            consumer.commitSync();
+        }
+    }
 }
-~~~
+```
 
-- `group.id` identifie le groupe et donc l'espace de progression committée.
-- Les membres du même groupe se partagent les partitions.
-- Deux groupes différents consomment indépendamment le même topic.
-- `auto.offset.reset` s'applique seulement lorsqu'aucun offset committé valide n'existe ou qu'il n'est plus disponible.
-- Le commit est désactivé automatiquement : le code commit explicitement après le traitement réussi.
-- `enable.auto.offset.store=false` rend explicite le contrôle de l'offset stocké par le client.
+Cet extrait est une base didactique ; le traitement par lot exige un choix réfléchi si un enregistrement échoue au milieu du lot. Ne pas committer après un échec partiel. Pour une démonstration par message, committer explicitement l'offset suivant de la partition uniquement après le succès du message. Une application réelle doit concevoir retry borné, pause/resume et DLQ/quarantaine.
 
-Le commit d'un message enregistre la position suivante à reprendre, c'est-à-dire après l'offset traité.
+## 4. Deux membres, même groupe
 
-## 3. Exécuter un consommateur
+Lancer deux instances avec le même `group.id`, mais des `client.id` distincts. Vérifier :
+```bash
+docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server kafka:29092 --describe --group retail-orders-processor-v1
+```
 
-~~~bash
-python src/consumers/orders_consumer.py --max-messages 10
-~~~
+Avec trois partitions et deux membres, les partitions sont partagées entre ces membres. Le détail de l'affectation dépend de l'assignor et du protocole. Un quatrième membre peut rester sans partition si le topic possède seulement trois partitions.
 
-Le script affiche les événements traités et un résumé JSON. Pour poursuivre en boucle continue, omettre `--max-messages` ou utiliser `--max-messages 0`.
+## 5. Deux groupes, deux lectures indépendantes
 
-Vérifier l'état du groupe :
+Créer un deuxième `group.id`. Ce groupe possède ses propres offsets et peut relire le même topic indépendamment du premier groupe.
 
-~~~bash
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --list
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --describe --group retail-orders-analytics-v1
-~~~
+## 6. Position, committed offset et lag
 
-Observer pour chaque partition : CURRENT-OFFSET, LOG-END-OFFSET, LAG et CONSUMER-ID. Le lag est une différence de positions, pas nécessairement un nombre exact d'événements métier non traités si des transactions ou des trous d'offset interviennent.
+- Position : prochain offset que l'instance consommera, état local.
+- Committed offset : position de reprise enregistrée par le groupe dans Kafka.
+- Lag : différence de positions ; interpréter par partition et dans le temps, pas uniquement par un chiffre total.
 
-## 4. Comprendre l'affectation des partitions
+## 7. Rebalance et polling
 
-Dans trois terminaux, lancer deux membres du même groupe :
+Un membre doit continuer à appeler `poll()`. Un traitement bloquant qui dépasse `max.poll.interval.ms` peut entraîner la perte de l'appartenance au groupe et le déplacement des partitions. Le réglage du timeout ne remplace pas le diagnostic de la durée de traitement.
 
-~~~bash
-python src/consumers/orders_consumer.py --group-id retail-lab-A --client-id member-A
-python src/consumers/orders_consumer.py --group-id retail-lab-A --client-id member-B
-~~~
+Utiliser `ConsumerRebalanceListener` pour observer révocation/assignation et effectuer les sauvegardes/commits nécessaires avant la perte d'une partition.
 
-Puis observer :
+## 8. Atelier de rejeu
 
-~~~bash
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --describe --group retail-lab-A
-~~~
+1. Produire un événement frais et utiliser un nouveau groupe.
+2. Traiter l'événement mais interrompre le processus avant le commit.
+3. Redémarrer le même groupe.
+4. Observer la relecture de l'événement.
+5. Comparer l'effet métier et l'offset.
 
-Avec trois partitions et deux membres, les partitions sont réparties entre les deux membres selon l'assignor et l'état du groupe. Une partition donnée n'est attribuée qu'à un seul membre actif du groupe à un instant donné. Le partage précis peut varier.
+Ne pas promettre un doublon à chaque interruption : il dépend du moment exact et de l'état du commit.
 
-Créer un deuxième groupe :
+## 9. Sémantique de livraison
 
-~~~bash
-python src/consumers/orders_consumer.py --group-id retail-lab-B --client-id member-C --max-messages 10
-~~~
-
-Le groupe B dispose de sa propre progression et peut relire les mêmes enregistrements indépendamment du groupe A.
-
-**Prédiction :** que se passe-t-il avec quatre membres dans le groupe A pour seulement trois partitions ? Au moins un membre ne recevra aucune partition.
-
-Arrêter proprement un membre avec Ctrl+C et relancer la commande `--describe`. L'arrivée ou le départ d'un membre peut provoquer un rebalance.
-
-## 5. Rebalance et polling
-
-Un rebalance redistribue les partitions entre les membres du groupe. Il peut être déclenché par l'arrivée ou le départ d'un membre, une modification d'abonnement, ou une expiration de session.
-
-Le consommateur doit continuer à appeler `poll`. Un traitement bloquant trop long sans polling peut dépasser `max.poll.interval.ms`, provoquer la perte de l'appartenance au groupe et une réaffectation.
-
-Le script expose `--max-poll-interval-ms` et refuse une pause de démonstration supérieure à ce seuil. En production, ne résolvez pas un traitement lent uniquement en augmentant les timeouts : mesurez le temps de traitement, découpez le travail, utilisez pause/resume avec prudence ou déléguez à une architecture de traitement maîtrisée.
-
-## 6. Commit : après traitement, jamais par réflexe
-
-Le script utilise `commit(message=msg, asynchronous=False)` après le traitement. Le commit synchrone simplifie la démonstration mais peut réduire le débit ; il ne rend pas atomique une écriture externe.
-
-Deux fenêtres de panne :
-
-| Ordre | Fenêtre de panne | Conséquence possible |
-|---|---|---|
-| Effet métier puis commit | Crash après effet, avant commit | Le message est relu : doublon possible |
-| Commit puis effet métier | Crash après commit, avant effet | L'effet métier peut être perdu |
-
-Pour un traitement qui écrit dans une base de données, l'application doit gérer la déduplication/atomicité côté système métier. Exemples : contrainte unique sur `event_id`, upsert idempotent, table inbox, transaction outbox/inbox ou transaction coordonnée lorsque réellement supportée.
-
-## 7. Atelier — provoquer un rejeu contrôlé
-
-1. Produire quelques événements frais :
-
-~~~bash
-python src/producers/orders_producer.py --count 5
-~~~
-
-2. Lancer le consommateur sur un nouveau groupe, avec une pause avant commit :
-
-~~~bash
-python src/consumers/orders_consumer.py --group-id retail-replay-lab --max-messages 1 --pause-before-commit 20
-~~~
-
-3. Dès que `PAUSE_AVANT_COMMIT` apparaît, interrompre avec Ctrl+C avant la fin des 20 secondes.
-4. Relancer le même groupe :
-
-~~~bash
-python src/consumers/orders_consumer.py --group-id retail-replay-lab --max-messages 1
-~~~
-
-5. Comparer les `event_id` et les offsets. Le message dont le traitement a commencé mais dont l'offset n'a pas été committé peut être relu.
-
-Ne pas confondre la démonstration d'un rejeu avec une garantie de doublon à chaque interruption : l'instant exact de l'arrêt et l'état du commit comptent.
-
-## 8. Atelier — comparer commit explicite et absence de commit
-
-~~~bash
-python src/consumers/orders_consumer.py --group-id retail-no-commit --max-messages 3 --commit-mode manual
-python src/consumers/orders_consumer.py --group-id retail-no-commit --max-messages 3 --commit-mode manual
-~~~
-
-Le mode manual ne commit aucun offset. Le même groupe peut donc relire les mêmes messages au redémarrage. Ce mode est une expérience, pas une recommandation de production.
-
-## 9. Lag et diagnostic
-
-| Symptôme | Vérifications |
+| Ordre | Risque |
 |---|---|
-| Aucun message | Bootstrap, topic, groupe, offset committé, reset policy |
-| Relecture au redémarrage | Offset non committé, commit tardif, groupe différent |
-| Lag qui augmente | Débit entrant supérieur au débit de traitement, erreurs, partitions déséquilibrées |
-| Rebalances répétés | Membres instables, timeout session, polling trop lent |
-| Membre sans partition | Nombre de membres supérieur au nombre de partitions |
-| Messages bloqués | Poison pill, exception de traitement, stratégie retry/DLQ absente |
+| Commit puis traitement | Perte possible de l'effet métier après crash |
+| Traitement puis commit | Doublon possible après crash entre effet et commit |
+| Traitement Kafka transactionnel | Peut lier sorties Kafka et offsets dans une transaction Kafka |
 
-Commandes utiles :
+Pour un système externe, choisir une stratégie dédiée : clé idempotente, contrainte unique, inbox/outbox, upsert ou transaction coordonnée lorsque le système le permet. Le commit Kafka seul ne rend pas l'effet SQL atomique.
 
-~~~bash
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --describe --group retail-replay-lab
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --state --group retail-replay-lab
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --members --verbose --group retail-replay-lab
-~~~
+## 10. Défi autonome
 
-Les options exactes disponibles peuvent varier selon la distribution et la version du script ; utilisez `--help` si une option n'est pas reconnue.
+Écrire un consumer qui traite une commande et met à jour un registre métier simulé. Provoquer une panne entre traitement et commit. Proposer et tester une stratégie de déduplication basée sur `event_id`.
 
-## 10. Défi : consommateur de paiements
+## Livrables
 
-Proposez une architecture pour traiter des paiements :
-- Quelle clé d'événement sert à la déduplication ?
-- Quand l'offset est-il committé ?
-- Comment éviter le double débit après crash ?
-- Que faire d'un événement invalide ou impossible à traiter ?
-- Comment éviter qu'un poison pill bloque indéfiniment une partition ?
-- Quelles métriques suivre : lag, durée de traitement, erreurs, retries, rebalances ?
-
-Votre proposition doit identifier les garanties et les limites, pas seulement citer « exactly once ».
-
-## 11. Nettoyage et preuves
-
-Les groupes sont conservés dans les métadonnées Kafka. Ne supprimez pas le topic partagé `retail.orders` avant d'avoir terminé les modules qui en dépendent.
-
-Preuves attendues :
-- sortie `--describe` pour un groupe de deux membres ;
-- comparaison de deux groupes indépendants ;
-- observation d'un rebalance ;
-- événement rejoué et explication de la fenêtre de panne ;
-- proposition de déduplication métier ;
-- auto-évaluation dans le journal apprenant.
-
-**Statut :** tests unitaires et compilation syntaxique vérifient le code local. Les rebalances, commits et rejeux doivent être observés avec un broker actif ; ils ne sont pas simulés par les tests unitaires.
+- Code Java et POM.
+- Log de l'assignation de partitions.
+- Sortie de `kafka-consumer-groups --describe`.
+- Preuve du rejeu.
+- Analyse de stratégie commit/retry/DLQ.
